@@ -97,7 +97,7 @@ export function HomeMenu() {
         </a>
       </div>
       <p className="v3-home-menu__note">
-        ร้านยืนยันยอดและค่าส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay} · ยังไม่มีชำระเงินในเว็บ
+        {STORE.freeDeliveryRule} · ยืนยันยอดทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay}
       </p>
 
       {count > 0 ? (

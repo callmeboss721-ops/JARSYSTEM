@@ -56,8 +56,7 @@ export default function MenuPage() {
           </div>
           <h1>เมนู JAGUAR SPK</h1>
           <p className="v3-menu__sub">
-            เลือกรายการแล้วคัดลอกสรุปส่งให้ร้านทาง LINE หรือโทร — ร้านยืนยันยอดและค่าส่งอีกครั้ง
-            (ยังไม่มีการชำระเงินในเว็บ)
+            {STORE.freeDeliveryRule} — เลือกรายการแล้วส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay}
           </p>
 
           <div className="v3-menu__tabs" role="tablist" aria-label="หมวดสินค้า">

@@ -40,8 +40,7 @@ export default function CartPage() {
           </div>
           <h1>ตะกร้าของคุณ</h1>
           <p className="v3-menu__sub">
-            คัดลอกสรุปรายการแล้วส่งให้ร้านทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay} —
-            ร้านยืนยันยอดและค่าส่งอีกครั้ง (ยังไม่มีการชำระเงินในเว็บ)
+            {STORE.freeDeliveryRule} — คัดลอกสรุปรายการส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay}
           </p>
         </header>
 

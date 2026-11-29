@@ -4,9 +4,12 @@
  */
 export const STORE = {
   name: "JAGUAR SPK",
+  slogan: "BREAK ALL LIMIT",
   /** Standard short address format used across all pages. */
   address: "97/56 ซอยบุญศิริ 6 · สมุทรปราการ",
   hours: "เปิด 24 ชั่วโมง",
+  deliveryZone: "บางเมือง และซอยบุญศิริ 6 – ปากน้ำ",
+  freeDeliveryRule: "ส่งฟรีเมื่อครบ ฿150 หรือน้ำท่อม 3 ขวด+ (โซนบุญศิริ ซอย 6 – ปากน้ำ)",
   /** Digits only, for tel: links. */
   phoneTel: "0996125914",
   /** Standard display format used across all pages. */

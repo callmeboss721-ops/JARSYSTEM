@@ -507,7 +507,7 @@ export function Welcome({
             <div className="v3-store-card__head">
               <div>
                 <h2 id="store-info-title">JAGUAR SPK · ซอยบุญศิริ 6</h2>
-                <p>{STORE.address} · สอบถามสินค้าและพื้นที่จัดส่งก่อนสั่ง</p>
+                <p>{STORE.address} · โซนส่ง: {STORE.deliveryZone}</p>
               </div>
               <span className="v3-store-hours">24 HRS</span>
             </div>
@@ -560,7 +560,7 @@ export function Welcome({
 
           <footer className="v3-store-footer">
             <div className="v3-store-footer__row">
-              <span>JAGUAR SPK · {STORE.address}</span>
+              <span>JAGUAR SPK · {STORE.slogan}</span>
               <nav aria-label="ลิงก์เพิ่มเติม">
                 <Link href="/brand">รู้จักแบรนด์</Link>
                 <Link href="/staff">พนักงาน</Link>
