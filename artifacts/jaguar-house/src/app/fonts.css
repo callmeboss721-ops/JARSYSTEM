@@ -1,0 +1,50 @@
+/* ============================================================
+   JAGUAR SPK — Thai-safe typography override (loaded LAST).
+
+   Root cause of the ▯▯▯ (tofu) bug: the design-system CSS referenced
+   literal family names ("TH Sarabun New", "Bai Jamjuree", "IBM Plex Sans Thai",
+   "JetBrains Mono") that are never loaded under those names — next/font
+   registers hashed names — and JetBrains Mono only had a latin subset.
+   Thai text in mono/display labels (e.g. "POINTS · แต้มสะสม") therefore fell
+   through to device fonts that may lack Thai glyphs.
+
+   Everything now resolves to Prompt (sans + mono) and Kanit (display),
+   both loaded with the `thai` subset via next/font in layout.tsx.
+   ============================================================ */
+:root {
+  --app-font-sans: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --app-font-mono: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --font-sans: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --font-mono: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --font-display: var(--font-kanit), var(--font-prompt), "Noto Sans Thai", sans-serif;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Former monospace labels keep aligned digits without losing Thai glyphs. */
+.font-mono,
+.mono,
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -23,9 +23,12 @@
   --green: hsl(var(--primary));
   --glass: hsl(var(--card) / .72);
   --glass-line: hsl(var(--primary) / .2);
-  --font-sans: var(--font-ibm-plex-thai), var(--app-font-sans);
-  --font-mono: var(--font-jetbrains-mono), var(--app-font-mono);
-  --font-display: var(--font-bai-jamjuree), var(--font-ibm-plex-thai), var(--app-font-sans);
+  /* Prompt + Kanit both ship full Thai glyph sets (fixes ▯▯▯ tofu on Thai labels). */
+  --font-sans: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --font-mono: var(--font-prompt), "Noto Sans Thai", sans-serif;
+  --font-display: var(--font-kanit), var(--font-prompt), "Noto Sans Thai", sans-serif;
+  /* Bottom-nav active tab colour requested by owner. */
+  --nav-active: #A3FF12;
 }
 
 * { box-sizing: border-box; }
@@ -5867,7 +5870,7 @@ h1,
 h2,
 h3,
 .font-display {
-  font-family: "Bai Jamjuree", var(--app-font-sans);
+  font-family: var(--font-display);
 }
 
 .font-mono,

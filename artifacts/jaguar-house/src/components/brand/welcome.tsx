@@ -28,12 +28,13 @@ import { clearMemberCache, setSessionHint } from "./api-utils";
 import { V3Icon } from "./v3-icon";
 import { V3BottomNav } from "./v3-bottom-nav";
 import { WalletMemberPass, type WalletClub, type WalletHistoryItem } from "./wallet-member-pass";
+import { HomeMenu } from "./home-menu";
+import { STORE } from "@/config/store";
 
-const GOOGLE_MAPS_URL =
-  "https://www.google.com/maps/place/Jaguar+spk+%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B8%81%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B2+%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%89%E0%B8%B1%E0%B8%99/@13.6100796,100.6008541,17z/data=!3m1!4b1!4m6!3m5!1s0x30e2a17b24c91b0f:0x2dd52ed6c8dbd489!8m2!3d13.6100796!4d100.6008541!16s%2Fg%2F11z_klv87h?hl=th&entry=ttu&g_ep=EgoyMDI2MTExNS4wIKXMDSoASAFQAw%3D%3D";
-const GOOGLE_MAPS_EMBED_URL = "https://maps.google.com/maps?q=13.6100796,100.6008541&z=17&output=embed";
-const LINE_CONTACT_URL = "https://line.me/R/ti/p/@880beqva";
-const STORE_PHONE = "0996125914";
+const GOOGLE_MAPS_URL = STORE.mapsUrl;
+const GOOGLE_MAPS_EMBED_URL = STORE.mapsEmbedUrl;
+const LINE_CONTACT_URL = STORE.lineUrl;
+const STORE_PHONE = STORE.phoneTel;
 
 export function Welcome({
   initialTab,
@@ -232,10 +233,13 @@ export function Welcome({
               />
               <span className="v3-brand-lockup__copy">
                 <strong>JAGUAR SPK</strong>
-                <small>บุญศิริ ซอย 6 · สมุทรปราการ</small>
+                <small>{STORE.address}</small>
               </span>
             </Link>
             <nav className="v3-topbar__actions" aria-label="เมนูพนักงาน">
+              <Link href="/brand" className="v3-top-link" data-testid="link-brand">
+                แบรนด์
+              </Link>
               <Link href="/staff" className="v3-top-link" data-testid="link-staff">
                 พนักงาน
               </Link>
@@ -335,7 +339,7 @@ export function Welcome({
             />
             <span className="v3-brand-lockup__copy">
               <strong>JAGUAR SPK</strong>
-              <small>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</small>
+              <small>{STORE.address}</small>
             </span>
           </Link>
           <div className="v3-topbar__actions">
@@ -351,6 +355,9 @@ export function Welcome({
                 <span>ออก</span>
               </button>
             ) : null}
+            <Link href="/brand" className="v3-top-link" data-testid="link-brand">
+              แบรนด์
+            </Link>
             <Link href="/admin?desk=staff" className="v3-top-link" data-testid="link-staff">
               พนักงาน
             </Link>
@@ -410,6 +417,25 @@ export function Welcome({
             redemptionsLoading={redemptionsQuery.isLoading}
             fullCardHref={club === "cannabis" ? "/card/cannabis" : "/card"}
           />
+        </section>
+
+        {/* MENU: Products + one-tap order (between wallet and promo) */}
+        <section
+          id="menu-layer"
+          className="v3-layer"
+          aria-labelledby="home-menu-title"
+          data-testid="landing-layer-menu"
+        >
+          <div className="v3-layer-head">
+            <span className="v3-layer-kicker">MENU · เมนูสินค้า</span>
+            <Link href="/menu" className="v3-layer-sub">
+              ดูเมนูเต็ม →
+            </Link>
+          </div>
+          <h2 id="home-menu-title" className="sr-only">
+            เมนูสินค้า JAGUAR SPK
+          </h2>
+          <HomeMenu />
         </section>
 
         {/* LAYER 2: Compact Points & Promotion Check */}
@@ -481,7 +507,7 @@ export function Welcome({
             <div className="v3-store-card__head">
               <div>
                 <h2 id="store-info-title">JAGUAR SPK · ซอยบุญศิริ 6</h2>
-                <p>97/56 ซอยบุญศิริ 6 สมุทรปราการ · สอบถามสินค้าและพื้นที่จัดส่งก่อนสั่ง</p>
+                <p>{STORE.address} · สอบถามสินค้าและพื้นที่จัดส่งก่อนสั่ง</p>
               </div>
               <span className="v3-store-hours">24 HRS</span>
             </div>
@@ -493,7 +519,7 @@ export function Welcome({
                 data-testid="link-store-call"
               >
                 <V3Icon name="phone" size={17} />
-                <span>โทร 099-612-5914</span>
+                <span>โทร {STORE.phoneDisplay}</span>
               </a>
               <a
                 href={GOOGLE_MAPS_URL}
@@ -520,16 +546,20 @@ export function Welcome({
             <div className="v3-store-map">
               <iframe
                 src={GOOGLE_MAPS_EMBED_URL}
-                title="แผนที่ร้าน JAGUAR SPK 97/56 ซอยบุญศิริ 6 สมุทรปราการ"
+                title={`แผนที่ร้าน JAGUAR SPK ${STORE.address}`}
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
+              <p className="v3-store-map__caption" data-testid="map-caption">
+                <span>📍 {STORE.address}</span>
+                <a href={`tel:${STORE_PHONE}`}>โทร {STORE.phoneDisplay}</a>
+              </p>
             </div>
           </div>
 
           <footer className="v3-store-footer">
-            <span>JAGUAR SPK · บุญศิริ ซอย 6</span>
+            <span>JAGUAR SPK · {STORE.address}</span>
             <nav aria-label="ลิงก์เพิ่มเติม">
               <Link href="/brand">รู้จักแบรนด์</Link>
               <Link href="/staff">พนักงาน</Link>

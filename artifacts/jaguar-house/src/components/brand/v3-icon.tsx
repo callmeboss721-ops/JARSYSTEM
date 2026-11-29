@@ -19,7 +19,11 @@ export type V3IconName =
   | "error"
   | "log_out"
   | "phone"
-  | "map_pin";
+  | "map_pin"
+  | "cart"
+  | "menu"
+  | "truck"
+  | "chat";
 
 /* Glyphs sourced from design-system/icons.svg (theSVG, MIT License, 24x24 stroke 1.75). */
 const GLYPHS: Record<V3IconName, ReactNode> = {
@@ -145,6 +149,31 @@ const GLYPHS: Record<V3IconName, ReactNode> = {
       <path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11Z" />
       <circle cx="12" cy="10" r="2.3" />
     </>
+  ),
+  cart: (
+    <>
+      <circle cx="9" cy="20" r="1.4" />
+      <circle cx="17" cy="20" r="1.4" />
+      <path d="M3 4h2.2l2.4 10.6a2 2 0 0 0 2 1.4h7.8a2 2 0 0 0 1.9-1.5L21 8H7" />
+    </>
+  ),
+  menu: (
+    <>
+      <rect x="9" y="2.5" width="6" height="3" rx="1" />
+      <path d="M10 5.5v2L7.8 9.8A3 3 0 0 0 7 11.9V19a2.5 2.5 0 0 0 2.5 2.5h5A2.5 2.5 0 0 0 17 19v-7.1a3 3 0 0 0-.8-2.1L14 7.5v-2" />
+      <line x1="7" y1="13.5" x2="17" y2="13.5" />
+    </>
+  ),
+  truck: (
+    <>
+      <rect x="2.5" y="6" width="11" height="10" />
+      <polyline points="13.5 9.5 17.5 9.5 21 13 21 16 13.5 16" />
+      <circle cx="7" cy="18" r="1.8" />
+      <circle cx="17" cy="18" r="1.8" />
+    </>
+  ),
+  chat: (
+    <path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L3.5 20.5l1.8-5A8 8 0 1 1 20.5 11.5Z" />
   ),
 };
 

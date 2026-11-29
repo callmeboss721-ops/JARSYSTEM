@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -12,54 +12,20 @@ import {
 } from "@/components/brand/menu-data";
 import { V3Icon } from "@/components/brand/v3-icon";
 import { V3BottomNav } from "@/components/brand/v3-bottom-nav";
+import { useMenuCart } from "@/components/brand/use-menu-cart";
+import { STORE } from "@/config/store";
 
-const LINE_URL = "https://line.me/R/ti/p/@880beqva";
-const STORAGE_KEY = "jaguar-menu-cart-v1";
+const LINE_URL = STORE.lineUrl;
 
 type MenuFilter = "all" | "kratom" | "cannabis";
 
 export default function MenuPage() {
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const { cart, change, clear, count } = useMenuCart();
   const [filter, setFilter] = useState<MenuFilter>("all");
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, number>;
-        const clean: Record<string, number> = {};
-        for (const m of MENU) {
-          const q = Number(parsed[m.id]);
-          if (Number.isInteger(q) && q > 0 && q <= 99) clean[m.id] = q;
-        }
-        setCart(clean);
-      }
-    } catch {
-      /* ignore corrupt cart */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      /* storage unavailable */
-    }
-  }, [cart]);
-
-  const change = (id: string, d: number) =>
-    setCart((c) => {
-      const q = Math.max(0, Math.min(99, (c[id] ?? 0) + d));
-      const next = { ...c };
-      if (q === 0) delete next[id];
-      else next[id] = q;
-      return next;
-    });
-
   const total = cartTotal(cart);
   const saved = promoSavings(cart);
-  const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const visibleClubs: ReadonlyArray<"kratom" | "cannabis"> =
     filter === "all" ? ["kratom", "cannabis"] : [filter];
 
@@ -80,6 +46,9 @@ export default function MenuPage() {
           <div className="v3-menu__header-top">
             <Link href="/" className="v3-top-link">
               ← หน้าแรก
+            </Link>
+            <Link href="/brand" className="v3-top-link">
+              แบรนด์
             </Link>
             <Link href="/card" className="v3-top-link">
               บัตรสมาชิก
@@ -215,10 +184,10 @@ export default function MenuPage() {
                 <a href={LINE_URL} target="_blank" rel="noopener noreferrer">
                   ส่งทาง LINE
                 </a>
-                <a href="tel:0996125914">
-                  <V3Icon name="phone" size={18} /> โทร 099-612-5914
+                <a href={`tel:${STORE.phoneTel}`}>
+                  <V3Icon name="phone" size={18} /> โทร {STORE.phoneDisplay}
                 </a>
-                <button type="button" onClick={() => setCart({})}>
+                <button type="button" onClick={clear}>
                   ล้างตะกร้า
                 </button>
               </div>
@@ -236,7 +205,7 @@ export default function MenuPage() {
         </a>
       ) : null}
 
-      <V3BottomNav cartCount={count} />
+      <V3BottomNav />
     </div>
   );
 }
