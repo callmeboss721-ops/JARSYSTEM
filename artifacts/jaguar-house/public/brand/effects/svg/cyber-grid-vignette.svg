@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#A6FF00" stroke-opacity="0.14" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="38%" r="56%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m"><rect width="1440" height="900" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="1440" height="900" fill="url(#grid)" mask="url(#m)"/>
+</svg>

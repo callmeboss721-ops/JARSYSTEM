@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Bai_Jamjuree, IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./brand-id-2026.css";
+import "./v3-wallet.css";
 import { Providers } from "./providers";
 import { tokens } from "@workspace/jaguar-spk-design-system";
 
