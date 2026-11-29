@@ -1,9 +1,11 @@
 import { QRCodeSVG } from "qrcode.react";
-import { useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { tokens } from "../../generated/tokens";
 import { BrandButton } from "./brand-button";
 import { BrandIcon } from "./brand-icon";
+import { BrandV4Icon } from "./brand-v4-icon";
+import { MotionBadge } from "./motion-badge";
 
 export type MemberClub = "kratom" | "cannabis";
 export const STAMPS = 10;
@@ -19,7 +21,7 @@ type CardQr = {
 const CLUBS: Record<MemberClub, { title: string; image: string; stampIcon: string; alt: string; rule: string; reward: string; tagline: string }> = {
   kratom: {
     title: "JAGUAR KRATOM",
-    image: "card-kratom-full.jpg",
+    image: "card-kratom-2026.webp",
     stampIcon: "mark-jaguar.svg",
     alt: "บัตรสะสมแต้ม JAGUAR KRATOM ลายเสือจากัวร์",
     rule: "ครบ ฿100 สะสม = 1 แต้ม",
@@ -28,7 +30,7 @@ const CLUBS: Record<MemberClub, { title: string; image: string; stampIcon: strin
   },
   cannabis: {
     title: "JAGUAR CANNABIS",
-    image: "card-cannabis-full.jpg",
+    image: "card-cannabis-2026.webp",
     stampIcon: "mark-leaf.svg",
     alt: "บัตรสะสมแต้ม JAGUAR CANNABIS ลายใบกัญชา",
     rule: "ครบ 100 g สะสม = 1 แต้ม",
@@ -39,6 +41,7 @@ const CLUBS: Record<MemberClub, { title: string; image: string; stampIcon: strin
 
 const DEFAULT_ASSET_BASE = "/jaguar-spk-design-system/brand/cards/";
 const DEFAULT_BUTTON_ASSET_BASE = "/jaguar-spk-design-system/brand/buttons/";
+const DEFAULT_STAMP_ASSET_BASE = "/jaguar-spk-design-system/ui/stamps/";
 const asset = (file: string, assetBase: string) => `${assetBase}${file}`;
 
 export function SharedMemberCard({
@@ -85,7 +88,7 @@ export function SharedMemberCard({
                   <span role="alert">QR ไม่พร้อม</span>
                   <button type="button" onClick={qr.retry} disabled={qr.retrying}>{qr.retrying ? "รอ…" : "ลองใหม่"}</button>
                 </div>
-                : <QRCodeSVG value={qr.value} size={66} level="M" includeMargin bgColor={tokens.color.brandId2026.text} className="member-pass-card__qr-code" aria-label={`QR สมาชิก ${memberCode}`} />}
+                : <QRCodeSVG value={qr.value} size={66} level="M" includeMargin bgColor={tokens.color.brandId2026.qrQuietZone} className="member-pass-card__qr-code" aria-label={`QR สมาชิก ${memberCode}`} />}
             <small>สแกนที่ร้าน</small>
           </div>
         </div>
@@ -108,20 +111,34 @@ export function CollectingTrack({
   kind = "kratom",
   titleId,
   variant = "coins",
+  assetBase = "/jaguar-spk-design-system/brand/v4",
+  stampAssetBase = DEFAULT_STAMP_ASSET_BASE,
+  rewardAssetBase = DEFAULT_STAMP_ASSET_BASE,
+  celebrationKey = 0,
 }: {
   balance: number;
   kind?: MemberClub;
   titleId?: string;
   variant?: "coins" | "v3";
+  assetBase?: string;
+  stampAssetBase?: string;
+  rewardAssetBase?: string;
+  celebrationKey?: number;
 }) {
   const filled = Math.min(Math.max(balance, 0), STAMPS);
   const ready = filled >= STAMPS;
   const remaining = STAMPS - filled;
   const clubLabel = kind === "cannabis" ? "บัตรกัญชา" : "บัตรกระท่อม";
+  const filledStamp = asset(`stamp-coin-${kind}-256.webp`, stampAssetBase);
+  const emptyStamp = asset("stamp-slot-empty-256.webp", stampAssetBase);
   return (
     <div className={`collecting-track collecting-track--${kind}${variant === "v3" ? " ds-v3-track" : ""}`}>
       <div className="collecting-track__heading">
-        <p>{variant === "v3" ? "JAGUAR SPK COLLECTING TRACK" : `${clubLabel} · แต้มสะสม`}</p>
+        <p>
+          <BrandV4Icon name={kind === "cannabis" ? "cannabis-pass" : "stamp-coin"} size={18} assetBase={assetBase} />
+          {variant === "v3" ? "JAGUAR SPK COLLECTING TRACK" : `${clubLabel} · แต้มสะสม`}
+          {celebrationKey > 0 && <MotionBadge key={`stamp-${celebrationKey}`} name="stamp-pulse" size={22} assetBase={assetBase} />}
+        </p>
         <h2 id={titleId}>{variant === "v3" ? "POINTS: " : ""}{filled}<span>/{STAMPS}{variant === "v3" ? "" : " แต้ม"}</span></h2>
       </div>
       <div className="collecting-track__visual" role="group" aria-label={`${clubLabel} สะสมแล้ว ${filled} จาก ${STAMPS} แต้ม${ready ? " · พร้อมแลกรางวัล" : ` · เหลืออีก ${remaining} แต้ม`}`}>
@@ -134,16 +151,31 @@ export function CollectingTrack({
             const isNext = index === filled && !ready;
             return (
               <li key={index} className="collecting-track__coin" data-filled={isFilled} data-next={isNext}>
-                {variant === "v3" ? null : <BrandIcon name="crown" className="collecting-track__crown" tone="gold" size={14} />}
-                <span className="collecting-track__coin-face">{isFilled ? <BrandIcon name="success" size={16} tone={kind === "cannabis" ? "inherit" : "gold"} /> : String(index + 1).padStart(2, "0")}</span>
+                <img
+                  className="collecting-track__coin-face"
+                  src={isFilled ? filledStamp : emptyStamp}
+                  alt=""
+                  width={36}
+                  height={36}
+                  aria-hidden="true"
+                />
                 <span className="sr-only">{isFilled ? "สะสมแล้ว" : isNext ? "แต้มถัดไป" : "ยังไม่สะสม"} แต้มที่ {index + 1}</span>
               </li>
             );
           })}
         </ol>
       </div>
-      <div className={variant === "v3" ? "ds-v3-track-foot" : undefined}>
+      <div className={`collecting-track__status-row${variant === "v3" ? " ds-v3-track-foot" : ""}`}>
         <span className={ready ? "is-ready" : ""} role="status">{ready ? "พร้อมแลกรางวัล" : `เหลืออีก ${remaining} แต้ม`}</span>
+        {ready && (
+          <MotionBadge
+            name="reward-unlock"
+            size={48}
+            assetBase={rewardAssetBase}
+            fallbackSrc={filledStamp}
+            className="collecting-track__reward-animation"
+          />
+        )}
         <span className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={STAMPS} aria-valuenow={filled} aria-label={`ความคืบหน้า ${filled} จาก ${STAMPS} แต้ม`} />
       </div>
     </div>
@@ -154,11 +186,15 @@ export function LoyaltyProgress({
   balance,
   kind = "kratom",
   buttonAssetBase = DEFAULT_BUTTON_ASSET_BASE,
+  stampAssetBase = DEFAULT_STAMP_ASSET_BASE,
+  rewardAssetBase = DEFAULT_STAMP_ASSET_BASE,
   action,
 }: {
   balance: number;
   kind?: MemberClub;
   buttonAssetBase?: string;
+  stampAssetBase?: string;
+  rewardAssetBase?: string;
   action?: ReactNode;
 }) {
   const filled = Math.min(balance, STAMPS);
@@ -166,7 +202,7 @@ export function LoyaltyProgress({
   const remaining = Math.max(STAMPS - filled, 0);
   return (
     <section className="ds-glass member-progress-panel" aria-label="ความคืบหน้าแต้มสมาชิก">
-      <CollectingTrack balance={balance} kind={kind} />
+      <CollectingTrack balance={balance} kind={kind} stampAssetBase={stampAssetBase} rewardAssetBase={rewardAssetBase} />
       <div className="member-progress-actions">
         <p>{ready ? `ครบ 10 · ${CLUBS[kind].reward}` : `${CLUBS[kind].rule} · เหลือ ${remaining} แต้ม`}</p>
         {action !== undefined
@@ -184,6 +220,8 @@ export function LoyaltyCard({
   qr,
   assetBase = DEFAULT_ASSET_BASE,
   buttonAssetBase = DEFAULT_BUTTON_ASSET_BASE,
+  stampAssetBase = DEFAULT_STAMP_ASSET_BASE,
+  rewardAssetBase = DEFAULT_STAMP_ASSET_BASE,
 }: {
   kind?: MemberClub;
   memberCode: string;
@@ -191,11 +229,13 @@ export function LoyaltyCard({
   qr: CardQr;
   assetBase?: string;
   buttonAssetBase?: string;
+  stampAssetBase?: string;
+  rewardAssetBase?: string;
 }) {
   return (
     <div className="membership-card-stack">
       <SharedMemberCard kind={kind} memberCode={memberCode} balance={balance} qr={qr} assetBase={assetBase} />
-      <LoyaltyProgress balance={balance} kind={kind} buttonAssetBase={buttonAssetBase} />
+      <LoyaltyProgress balance={balance} kind={kind} buttonAssetBase={buttonAssetBase} stampAssetBase={stampAssetBase} rewardAssetBase={rewardAssetBase} />
     </div>
   );
 }
@@ -208,6 +248,7 @@ export function MemberCardFaces({
   balance,
   popKey = 0,
   assetBase = DEFAULT_ASSET_BASE,
+  stampAssetBase = DEFAULT_STAMP_ASSET_BASE,
   dataTestId,
 }: {
   kind: MemberClub;
@@ -217,6 +258,7 @@ export function MemberCardFaces({
   balance: number;
   popKey?: number;
   assetBase?: string;
+  stampAssetBase?: string;
   dataTestId?: string;
 }) {
   const club = CLUBS[kind];
@@ -245,9 +287,15 @@ export function MemberCardFaces({
             const isFilled = index < filled;
             return (
               <li key={`${popKey}-${index}`} className="club-pass__stamp" data-filled={isFilled} data-reward={rewardSlot} data-ready={ready} data-pop={popKey > 0 && isFilled} data-testid={`${kind === "kratom" ? "stamp" : "cannabis-stamp"}-${index + 1}`}>
-                {rewardSlot ? <><BrandIcon name="crown" size={24} tone="gold" /><small>10 · รางวัล</small></>
-                  : isFilled ? <img src={asset(club.stampIcon, assetBase)} alt="" width={28} height={28} aria-hidden="true" />
-                    : <span>{String(index + 1).padStart(2, "0")}</span>}
+                <img
+                  className="club-pass__stamp-coin"
+                  src={asset(isFilled ? `stamp-coin-${kind}-256.webp` : "stamp-slot-empty-256.webp", stampAssetBase)}
+                  alt=""
+                  width={44}
+                  height={44}
+                  aria-hidden="true"
+                />
+                {rewardSlot && <small>10 · รางวัล</small>}
                 <span className="sr-only">{rewardSlot ? `ครบ 10 แต้ม ${club.reward}` : isFilled ? "สะสมแล้ว" : "ยังไม่สะสม"}</span>
               </li>
             );
@@ -273,6 +321,8 @@ export function MemberStatusPanel({
   memberCodeTestId,
   qrTestId,
   buttonAssetBase = DEFAULT_BUTTON_ASSET_BASE,
+  openQrRequest,
+  brandV4AssetBase = "/jaguar-spk-design-system/brand/v4",
 }: {
   kind: MemberClub;
   memberCode: string;
@@ -285,6 +335,8 @@ export function MemberStatusPanel({
   memberCodeTestId?: string;
   qrTestId?: string;
   buttonAssetBase?: string;
+  openQrRequest?: number;
+  brandV4AssetBase?: string;
 }) {
   const club = CLUBS[kind];
   const filled = Math.min(Math.max(balance, 0), STAMPS);
@@ -292,11 +344,15 @@ export function MemberStatusPanel({
   const ready = balance >= STAMPS;
   const qrDialog = useRef<HTMLDialogElement>(null);
   const qrTitleId = useId();
+  useEffect(() => {
+    const dialog = qrDialog.current;
+    if (openQrRequest && dialog && !dialog.open) dialog.showModal();
+  }, [openQrRequest]);
   return (
     <section className="ds-glass member-dashboard-status" aria-label="สถานะสมาชิก" data-kind={kind} data-testid={dataTestId}>
       <div className="member-dashboard-status__main">
         <header>
-          <div><span className="member-dashboard-status__eyebrow">MEMBERS CLUB</span><h2>สวัสดี <strong data-testid={memberCodeTestId}>@{memberCode}</strong></h2></div>
+          <div><span className="member-dashboard-status__eyebrow"><BrandV4Icon name="member-card" size={18} assetBase={brandV4AssetBase} />MEMBERS CLUB</span><h2>สวัสดี <strong data-testid={memberCodeTestId}>@{memberCode}</strong></h2></div>
           <span className="member-dashboard-status__chip" data-ready={ready}>{ready ? "พร้อมแลก" : "กำลังสะสม"}</span>
         </header>
         <div className="member-dashboard-status__points"><span>แต้มสะสม</span><strong>{filled}<small>/10</small></strong><span className="member-dashboard-status__remaining">
@@ -312,57 +368,65 @@ export function MemberStatusPanel({
           ? <BrandButton asset="btn-crown" assetBase={buttonAssetBase} label="แลกของแถม" />
           : <BrandButton asset={ready ? "btn-leaf-cannabis" : "btn-frame"} assetBase={buttonAssetBase} label={ready ? "แสดง QR" : `อีก ${remaining} แต้ม`} disabled={!ready} />}
       </div>
-      <div className="member-dashboard-status__qr" aria-label="QR ส่วนตัวสำหรับพนักงานสแกน" data-testid={qrTestId}>
+      <div id="member-qr-target" className="member-dashboard-status__qr" aria-label="QR ส่วนตัวสำหรับพนักงานสแกน" data-testid={qrTestId}>
         {qr.loading ? <span className="member-dashboard-status__qr-loading" aria-label="กำลังโหลด QR" />
           : qr.error || !qr.value ? <div className="member-dashboard-status__qr-error"><span role="alert">QR ไม่พร้อม</span><button type="button" onClick={qr.retry} disabled={qr.retrying}>{qr.retrying ? "รอ…" : "ลองใหม่"}</button></div>
             : (
               <button
                 type="button"
                 className="member-dashboard-status__qr-trigger"
+                data-qr-trigger={kind}
                 aria-haspopup="dialog"
                 aria-label={`เปิด QR สมาชิก ${memberCode} แบบเต็มจอ`}
                 onClick={() => qrDialog.current?.showModal()}
               >
-                <QRCodeSVG value={qr.value} size={82} level="M" includeMargin bgColor={tokens.color.brandId2026.text} className="member-dashboard-status__qr-code" aria-label={`QR สมาชิก ${memberCode}`} />
+                <QRCodeSVG value={qr.value} size={82} level="M" includeMargin bgColor={tokens.color.brandId2026.qrQuietZone} className="member-dashboard-status__qr-code" aria-label={`QR สมาชิก ${memberCode}`} />
                 <small>แตะเพื่อขยาย QR</small>
               </button>
             )}
-        {!qr.loading && !qr.error && qr.value && (
-          <>
-            <dialog ref={qrDialog} className="member-qr-dialog" aria-labelledby={qrTitleId}>
-              <div className="member-qr-dialog__surface">
-                <header className="member-qr-dialog__header">
-                  <div>
-                    <p id={qrTitleId}>QR สมาชิก</p>
-                    <span>@{memberCode}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="member-qr-dialog__close"
-                    aria-label="ปิด QR"
-                    onClick={() => qrDialog.current?.close()}
-                  >
-                    <X size={19} aria-hidden="true" />
-                  </button>
-                </header>
-                <QRCodeSVG
-                  value={qr.value}
-                  size={320}
-                  level="H"
-                  includeMargin
-                  bgColor={tokens.color.brandId2026.text}
-                  className="member-qr-dialog__code"
-                  aria-label={`QR สมาชิก ${memberCode} สำหรับให้พนักงานสแกน`}
-                />
-                <p className="member-qr-dialog__identity">
-                  <strong>{memberCode}</strong>
-                  {memberPhone && <span>{memberPhone}</span>}
-                  <small>แสดง QR นี้ให้พนักงานสแกน</small>
-                </p>
+        <dialog ref={qrDialog} className="member-qr-dialog" aria-labelledby={qrTitleId}>
+          <div className="member-qr-dialog__surface">
+            <header className="member-qr-dialog__header">
+              <div>
+                <p id={qrTitleId}>QR สมาชิก</p>
+                <span>@{memberCode}</span>
               </div>
-            </dialog>
-          </>
-        )}
+              <button
+                type="button"
+                className="member-qr-dialog__close"
+                aria-label="ปิด QR"
+                onClick={() => qrDialog.current?.close()}
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            </header>
+            {qr.loading ? (
+              <p className="member-qr-dialog__message" role="status">กำลังโหลด QR สมาชิก…</p>
+            ) : qr.error || !qr.value ? (
+              <div className="member-qr-dialog__message" role="alert">
+                <span>QR ยังไม่พร้อมใช้งาน</span>
+                <button type="button" onClick={qr.retry} disabled={qr.retrying}>
+                  {qr.retrying ? "กำลังลองใหม่…" : "ลองโหลด QR อีกครั้ง"}
+                </button>
+              </div>
+            ) : (
+              <QRCodeSVG
+                value={qr.value}
+                size={240}
+                level="H"
+                includeMargin
+                bgColor={tokens.color.brandId2026.qrQuietZone}
+                className="member-qr-dialog__code"
+                aria-label={`QR สมาชิก ${memberCode} สำหรับให้พนักงานสแกน`}
+              />
+            )}
+            <p className="member-qr-dialog__identity">
+              <strong>{memberCode}</strong>
+              {memberPhone && <span>{memberPhone}</span>}
+              <small>แสดง QR นี้ให้พนักงานสแกน</small>
+            </p>
+          </div>
+        </dialog>
       </div>
     </section>
   );
