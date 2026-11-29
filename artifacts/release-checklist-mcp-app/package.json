@@ -1,0 +1,28 @@
+{
+  "name": "@workspace/release-checklist-mcp-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP App plugin for Antigravity tracking release checklist items inline in chat and in a side panel board using @modelcontextprotocol/ext-apps, deployable on Vercel.",
+  "scripts": {
+    "build:ui": "vite build --config vite.inline.config.ts && vite build --config vite.panel.config.ts",
+    "build": "pnpm run build:ui && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/server-http.ts",
+    "start": "node dist/server-http.js",
+    "start:stdio": "node dist/server-stdio.js",
+    "test": "tsx --test src/checklist-store.test.ts src/mcp-server.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "~5.9.3",
+    "vite": "catalog:",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}
