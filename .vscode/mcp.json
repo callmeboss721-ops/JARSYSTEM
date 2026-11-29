@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "release-checklist": {
+      "type": "http",
+      "url": "https://release-checklist-mcp-app.vercel.app/mcp"
+    }
+  }
+}
