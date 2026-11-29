@@ -212,9 +212,10 @@ export class ReleaseChecklistStore {
     nextStatus?: ChecklistStatus,
     releaseId?: string,
   ): { item: ChecklistItem; snapshot: ReleaseChecklistSnapshot } {
+    const cleanId = itemId.trim();
     const { id, items } = this.getOrCreateList(releaseId);
-    const item = items.find((entry) => entry.id === itemId);
-    if (!item) throw new Error(`Checklist item "${itemId}" not found`);
+    const item = items.find((entry) => entry.id === cleanId);
+    if (!item) throw new Error(`Checklist item "${cleanId}" not found`);
     item.status = nextStatus ?? (item.status === "done" ? "todo" : "done");
     item.updatedAt = new Date().toISOString();
     this.save();
@@ -222,11 +223,14 @@ export class ReleaseChecklistStore {
   }
 
   updateItem(input: UpdateChecklistItemInput): { item: ChecklistItem; snapshot: ReleaseChecklistSnapshot } {
+    const cleanId = input.itemId.trim();
     const { id, items } = this.getOrCreateList(input.releaseId);
-    const item = items.find((entry) => entry.id === input.itemId);
-    if (!item) throw new Error(`Checklist item "${input.itemId}" not found`);
-    if (input.title !== undefined && input.title.trim()) {
-      item.title = input.title.trim().slice(0, 140);
+    const item = items.find((entry) => entry.id === cleanId);
+    if (!item) throw new Error(`Checklist item "${cleanId}" not found`);
+    if (input.title !== undefined) {
+      const nextTitle = input.title.trim();
+      if (!nextTitle) throw new Error("Checklist item title cannot be empty");
+      item.title = nextTitle.slice(0, 140);
     }
     if (input.category !== undefined) item.category = input.category;
     if (input.status !== undefined) item.status = input.status;
@@ -238,9 +242,10 @@ export class ReleaseChecklistStore {
   }
 
   deleteItem(itemId: string, releaseId?: string): ReleaseChecklistSnapshot {
+    const cleanId = itemId.trim();
     const { id, items } = this.getOrCreateList(releaseId);
-    const index = items.findIndex((entry) => entry.id === itemId);
-    if (index === -1) throw new Error(`Checklist item "${itemId}" not found`);
+    const index = items.findIndex((entry) => entry.id === cleanId);
+    if (index === -1) throw new Error(`Checklist item "${cleanId}" not found`);
     items.splice(index, 1);
     this.save();
     return this.getSnapshot(id);

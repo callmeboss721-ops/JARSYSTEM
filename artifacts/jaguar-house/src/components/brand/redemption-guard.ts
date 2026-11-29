@@ -58,6 +58,9 @@ export function canRequestRewardRedemption(params: {
   hasPending: boolean;
   isSubmitting: boolean;
 }): boolean {
+  if (!Number.isFinite(params.balance) || !Number.isFinite(params.pointsCost)) {
+    return false;
+  }
   const minCost = Math.max(params.pointsCost, 10);
   return (
     !params.isSubmitting &&

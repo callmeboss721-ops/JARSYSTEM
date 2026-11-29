@@ -12,7 +12,9 @@
     "test:pricing": "node --experimental-strip-types --test src/components/brand/loyalty-api.test.ts",
     "test:reports-csv": "node --experimental-strip-types --test src/components/brand/owner-reports-csv.test.ts",
     "test:wallet-contract": "node --experimental-strip-types --test src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts src/components/ui-kit/ui-kit.test.ts",
-    "test:vercel-connect": "node --experimental-strip-types --test src/lib/vercel-connect.test.ts"
+    "test:vercel-connect": "node --experimental-strip-types --test src/lib/vercel-connect.test.ts",
+    "test:simulator": "node --experimental-strip-types --test src/components/brand/simulator-100x100.test.ts",
+    "test": "node --experimental-strip-types --test src/components/brand/owner-products-csv.test.ts src/components/brand/loyalty-api.test.ts src/components/brand/owner-reports-csv.test.ts src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts src/components/ui-kit/ui-kit.test.ts src/lib/vercel-connect.test.ts src/components/brand/simulator-100x100.test.ts"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

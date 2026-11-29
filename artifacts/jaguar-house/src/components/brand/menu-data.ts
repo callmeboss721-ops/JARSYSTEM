@@ -105,10 +105,12 @@ export const MENU: MenuItem[] = [
 
 /** Price calculation (3G promo applies to Super Boof: every 3 g = 100฿). */
 export function lineTotal(item: MenuItem, qty: number): number {
+  const safeQty = Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 0;
+  if (safeQty === 0) return 0;
   if (item.id === "cannabis-superboof") {
-    return Math.floor(qty / 3) * 100 + (qty % 3) * item.price;
+    return Math.floor(safeQty / 3) * 100 + (safeQty % 3) * item.price;
   }
-  return item.price * qty;
+  return item.price * safeQty;
 }
 
 export function cartTotal(cart: Record<string, number>): number {
@@ -118,8 +120,9 @@ export function cartTotal(cart: Record<string, number>): number {
 export function promoSavings(cart: Record<string, number>): number {
   const sb = MENU.find((m) => m.id === "cannabis-superboof");
   if (!sb) return 0;
-  const qty = cart[sb.id] ?? 0;
-  return sb.price * qty - lineTotal(sb, qty);
+  const rawQty = cart[sb.id] ?? 0;
+  const safeQty = Number.isFinite(rawQty) && rawQty > 0 ? Math.floor(rawQty) : 0;
+  return sb.price * safeQty - lineTotal(sb, safeQty);
 }
 
 export function orderSummary(cart: Record<string, number>): string {
