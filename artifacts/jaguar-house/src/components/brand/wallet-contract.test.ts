@@ -100,3 +100,22 @@ test("redemption guard prevents duplicate requests, concurrent double-taps, and 
     "must block redemption below 10 points",
   );
 });
+
+test("/staff and /owner mobile v3 upgrades preserve QR contracts, test IDs, and mobile docks", () => {
+  const staff = readProjectFile("src/app/staff/page.tsx");
+  const owner = readProjectFile("src/app/owner/page.tsx");
+  const pos = readProjectFile("src/components/brand/product-sales.tsx");
+
+  assert.match(staff, /JAGUAR1:/, "staff counter must preserve JAGUAR1: QR token lookup");
+  assert.match(staff, /v3-ops-tabstrip/, "staff must use horizontal v3 tabstrip");
+  assert.match(staff, /data-testid="staff-dock-scan"/, "staff mobile dock must expose 1-tap QR scan action");
+  assert.match(staff, /data-testid="staff-scanner-viewfinder"/, "staff QR camera must use v3 viewfinder");
+  assert.match(staff, /data-testid="staff-tab-product-sales"/, "staff product sales testId must remain intact");
+
+  assert.match(owner, /v3-ops-tabstrip/, "owner must use horizontal v3 tabstrip");
+  assert.match(owner, /v3-kpi-hero/, "owner reports must feature Today live pulse hero card");
+  assert.match(owner, /data-testid=\{`owner-tab-\$\{t\.id\}`\}/, "owner tab testIds must remain intact");
+  assert.match(owner, /data-testid="button-export-sales-csv"/, "owner CSV export testId must remain intact");
+
+  assert.match(pos, /data-testid="pos-floating-cart-bar"/, "POS must include sticky mobile cart bar");
+});

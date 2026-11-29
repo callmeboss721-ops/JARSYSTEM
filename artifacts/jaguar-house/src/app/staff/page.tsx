@@ -44,7 +44,6 @@ export default function StaffPage() {
   const [auth, setAuth] = useState<boolean | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [tab, setTab] = useState<Tab>("counter");
-  const [showMoreTabs, setShowMoreTabs] = useState(false);
   const [counterActionComplete, setCounterActionComplete] = useState(false);
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
@@ -84,6 +83,8 @@ export default function StaffPage() {
   const [shiftTotals, setShiftTotals] = useState({ bills: 0, bottles: 0, baht: 0 });
   const video = useRef<HTMLVideoElement>(null);
   const controls = useRef<{ stop: () => void } | null>(null);
+  const scannerSectionRef = useRef<HTMLElement>(null);
+  const pendingQueueRef = useRef<HTMLElement>(null);
   const cannabisStampRequest = useRef<{ signature: string; id: string } | null>(null);
   const pointsRequest = useRef<{ signature: string; id: string } | null>(null);
   const scanResult = useRef<(text: string) => void>(() => undefined);
@@ -259,13 +260,16 @@ export default function StaffPage() {
     }
     await addKratomPoints(Number(quickPoints));
   };
-  const scanNextMember = () => {
+  const clearCounterMember = () => {
     controls.current?.stop();
     controls.current = null;
     setMember(null); setCannabisSearch(""); setCannabisLookup(""); setLookup(""); setQuickLookup("");
     setQuickMatches([]); setRedeemId(null); setCannabisRedeemId(null);
     setQuickPoints(""); setQuickPointsError(""); setGrams(""); setGramsError("");
     setCounterActionComplete(false); setErr(""); setMsg(""); setScanError("");
+  };
+  const scanNextMember = () => {
+    clearCounterMember();
     setScanning(true);
   };
   const selectTab = (nextTab: Tab) => {
@@ -273,7 +277,19 @@ export default function StaffPage() {
     setScanning(false);
     setErr("");
     if (nextTab !== "counter") setCounterActionComplete(false);
-    setShowMoreTabs(false);
+  };
+  const jumpToQuickScan = () => {
+    setErr("");
+    setScanError("");
+    if (tab !== "counter") {
+      setTab("counter");
+      setScanning(true);
+    } else {
+      setScanning((current) => !current);
+    }
+    requestAnimationFrame(() => {
+      scannerSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
   useEffect(() => {
     scanResult.current = (text) => {
@@ -584,7 +600,7 @@ export default function StaffPage() {
         </div>}
       </div>
     </header>
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-7">
+    <main className={`mx-auto max-w-6xl px-4 sm:px-6 py-7 ${auth ? "v3-ops-shell" : ""}`}>
       {!auth ? <section className="staff-auth-section staff-auth-grid">
         <div className="staff-auth-grid__main">
           <div className="staff-auth-intro text-center mb-6"><p className="eyebrow staff-auth-eyebrow"><BrandIcon name="staffAccess" size={16} tone="gold" />Staff access</p><h1 className="font-display text-3xl font-semibold mt-2">เข้าสู่ระบบพนักงาน</h1><p className="text-sm text-[var(--muted)] mt-2">ใช้ PIN ที่เจ้าของร้านกำหนด</p></div>
@@ -605,26 +621,54 @@ export default function StaffPage() {
         </aside>
       </section>
       : <div className="staff-workspace-content space-y-5">
-        <div className="staff-workspace-heading flex flex-wrap justify-between items-end gap-3"><div><p className="eyebrow">Counter operations</p><h1 className="font-display text-3xl font-semibold">เคาน์เตอร์ร้าน</h1></div>{security.data?.default_pin && <p className="text-xs text-[var(--gold-2)]">กำลังใช้ PIN เริ่มต้น · เปลี่ยนได้ในตั้งค่า PIN</p>}</div>
+        <div className="staff-workspace-heading flex flex-wrap justify-between items-end gap-3">
+          <div><p className="eyebrow">Counter operations</p><h1 className="font-display text-2xl sm:text-3xl font-semibold">เคาน์เตอร์ร้าน</h1></div>
+          <div className="flex flex-wrap items-center gap-2">
+            {security.data?.default_pin && <p className="text-xs text-[var(--gold-2)]">กำลังใช้ PIN เริ่มต้น · เปลี่ยนได้ในตั้งค่า PIN</p>}
+            <Link href="/owner" className="btn btn-ghost !min-h-11 !px-3 text-xs">ห้องเจ้าของร้าน</Link>
+          </div>
+        </div>
         {msg && !counterActionComplete && <p role="status" className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-sm text-[var(--emerald-2)]">{msg}</p>}
         {err && <p role="alert" className="field-error">{err}</p>}
-        <nav className="staff-main-nav pill-switch grid grid-cols-3 p-1 gap-1 !rounded-[22px]" aria-label="เมนูหลักพนักงาน">
-          <button type="button" className="tab !px-2 !rounded-[18px] flex items-center justify-center gap-2" aria-pressed={tab === "counter"} onClick={() => selectTab("counter")}><BrandV4Icon name="pos-counter" size={20} assetBase="/brand/v4" />หน้าเคาน์เตอร์</button>
-          <button type="button" className="tab !px-2 !rounded-[18px] flex items-center justify-center gap-2" aria-pressed={tab === "product-sales"} data-testid="staff-tab-product-sales" onClick={() => selectTab("product-sales")}><BrandV4Icon name="kratom-bottle" size={20} assetBase="/brand/v4" />ขายสินค้า</button>
-          <button type="button" className="tab !px-2 !rounded-[18px] flex items-center justify-center gap-2" aria-expanded={showMoreTabs} aria-controls="staff-secondary-tabs" aria-pressed={showMoreTabs || (tab !== "counter" && tab !== "product-sales")} onClick={() => setShowMoreTabs((value) => !value)}><BrandV4Icon name="member-card" size={20} assetBase="/brand/v4" />{TABS.find(([id]) => id === tab && id !== "counter")?.[1] || "เมนูอื่น"}</button>
+        <nav className="staff-main-nav v3-ops-tabstrip" data-tone="neon" aria-label="เมนูหลักพนักงาน">
+          <button type="button" className="v3-ops-tabstrip__btn" aria-pressed={tab === "counter"} onClick={() => selectTab("counter")}>
+            <BrandV4Icon name="pos-counter" size={19} assetBase="/brand/v4" />
+            <span>หน้าเคาน์เตอร์</span>
+            {(queue.data?.length ?? 0) > 0 && <span className="v3-ops-tabstrip__badge" aria-label={`รอส่งมอบ ${queue.data?.length} รายการ`}>{queue.data?.length}</span>}
+          </button>
+          <button type="button" className="v3-ops-tabstrip__btn" aria-pressed={tab === "product-sales"} data-testid="staff-tab-product-sales" onClick={() => selectTab("product-sales")}>
+            <BrandV4Icon name="kratom-bottle" size={19} assetBase="/brand/v4" />
+            <span>ขายสินค้า</span>
+          </button>
+          {TABS.filter(([id]) => id !== "counter").map(([id, label, icon]) => (
+            <button key={id} type="button" className="v3-ops-tabstrip__btn" aria-pressed={tab === id} onClick={() => selectTab(id)}>
+              <BrandIcon name={icon} size={17} tone={tab === id ? "emerald" : "neutral"} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
-        {showMoreTabs && <nav id="staff-secondary-tabs" className="pill-switch grid grid-cols-2 min-[480px]:grid-cols-3 p-1 gap-1 !rounded-[18px]" aria-label="เครื่องมือพนักงานอื่น">
-          {TABS.filter(([id]) => id !== "counter").map(([id, label, icon]) => <button key={id} type="button" className="tab !px-2 !rounded-[14px] flex items-center justify-center gap-2" aria-pressed={tab === id} onClick={() => selectTab(id)}><BrandIcon name={icon} size={18} tone={tab === id ? "gold" : "neutral"} />{label}</button>)}
-        </nav>}
 
         {tab === "counter" && <div className="staff-counter-view space-y-4">
+          {(queue.data?.length ?? 0) > 0 && (
+            <button
+              type="button"
+              className="v3-queue-alert"
+              onClick={() => {
+                if (counterMode !== "kratom") setCounterMode("kratom");
+                requestAnimationFrame(() => pendingQueueRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}
+            >
+              <span>มีคำขอแลกรางวัลรอส่งมอบ {queue.data?.length} รายการ</span>
+              <span className="font-mono text-xs">ดูคิว ↓</span>
+            </button>
+          )}
           <div className="pill-switch staff-product-switch grid grid-cols-2 p-1 gap-1 max-w-md" aria-label="เลือกประเภทบัตร">
             <button type="button" className="tab" data-kind="kratom" aria-pressed={counterMode === "kratom"} onClick={() => { setCounterMode("kratom"); setCounterActionComplete(false); setErr(""); setMsg(""); }}>กระท่อม · ขวด</button>
             <button type="button" className="tab" data-kind="cannabis" aria-pressed={counterMode === "cannabis"} data-testid="staff-mode-cannabis" onClick={() => { setCounterMode("cannabis"); setCounterActionComplete(false); setErr(""); setMsg(""); setCannabisRedeemId(null); }}>กัญชา · กรัม</button>
           </div>
           {counterMode === "cannabis" && security.data?.cannabis_points_enabled !== true && <p className="counter-feature-disabled p-3 text-sm" role="status" data-testid="staff-cannabis-disabled">ปิดการสะสมแต้มกัญชาอยู่ · ยังแลกรางวัลได้ แต่บันทึกยอดซื้อถูกปิดไว้จนกว่าเจ้าของร้านจะเปิดใช้</p>}
           <div className="staff-counter-layout">
-            <section className="staff-quick-counter panel p-4 sm:p-5" aria-label="ค้นหาสมาชิกที่เคาน์เตอร์">
+            <section ref={scannerSectionRef} className="staff-quick-counter panel p-4 sm:p-5 scroll-mt-20" aria-label="ค้นหาสมาชิกที่เคาน์เตอร์">
             <div className="staff-quick-counter__heading"><div><p className="eyebrow flex items-center gap-2"><MotionBadge name="qr-scanner-sweep" size={22} assetBase="/brand/v4" />Counter scan</p><h2 className="font-display text-xl font-semibold">สแกนหรือค้นหาสมาชิก</h2></div><span className="staff-quick-counter__hint">รหัส · เบอร์เต็ม · 4 หลักท้าย</span></div>
             <div className="staff-quick-actions">
               <form onSubmit={(event) => void quickFind(event)} className="staff-quick-counter__form">
@@ -635,7 +679,21 @@ export default function StaffPage() {
                 <MotionBadge name="qr-scanner-sweep" size={22} active={scanning} assetBase="/brand/v4" />{scanning ? "ปิดกล้องสแกน QR" : "เปิดกล้องสแกน QR"}
               </button>
             </div>
-            {scanning && <><video ref={video} className="staff-scan-video w-full rounded-xl aspect-video mt-3" aria-label="ภาพจากกล้องสำหรับสแกน QR" /><button type="button" className="btn btn-ghost w-full mt-2" onClick={() => { controls.current?.stop(); setScanning(false); }}>ปิดกล้อง</button></>}
+            {scanning && (
+              <div className="v3-scanner-box" data-club={counterMode} data-testid="staff-scanner-viewfinder">
+                <div className="v3-scanner-box__head">
+                  <span className="v3-scanner-box__pill">
+                    {counterMode === "kratom" ? "KRATOM SCAN · ส่อง QR บัตรกระท่อม" : "CANNABIS SCAN · ส่อง QR บัตรกัญชา"}
+                  </span>
+                  <span className="text-xs text-[var(--muted)]">วาง QR ให้อยู่ในกรอบ</span>
+                </div>
+                <div className="v3-scanner-reticle">
+                  <video ref={video} className="staff-scan-video" aria-label="ภาพจากกล้องสำหรับสแกน QR" playsInline muted />
+                  <div className="v3-scanner-reticle__frame" aria-hidden="true" />
+                </div>
+                <button type="button" className="btn btn-ghost w-full min-h-12" onClick={() => { controls.current?.stop(); setScanning(false); }}>ปิดกล้อง</button>
+              </div>
+            )}
             {scanError && <p role="alert" className="field-error">{scanError}</p>}
             {quickMatches.length > 0 && <div className="staff-quick-matches mt-3"><p className="text-sm font-semibold">พบสมาชิกหลายรายการ · เลือกบัญชีที่ตรงกัน</p><ul>{quickMatches.map((result) => <li key={result.id}><button type="button" onClick={() => chooseQuickMember(result)}><span><strong>{result.nickname || result.display_name || "สมาชิก"}</strong><small>{result.member_code}{result.phone_masked ? ` · ${result.phone_masked}` : ""}</small></span><span className="font-mono">{result.balance} แต้ม</span></button></li>)}</ul></div>}
             {!hasCounterMember && !scanning && quickMatches.length === 0 && <div className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--muted)]">
@@ -669,11 +727,22 @@ export default function StaffPage() {
           {counterMode === "kratom" && <div className="grid gap-5 lg:grid-cols-2 items-start">
           <section className="panel p-5 sm:p-6">
             <p className="eyebrow">Sale record</p><h2 className="font-display text-xl font-semibold mb-4">บันทึกยอดขาย / แลกรางวัล</h2>
+            {!member && <EmptyState title="ยังไม่ได้เลือกสมาชิก" body="สแกน QR หรือค้นหารหัส/เบอร์โทรด้านบนเพื่อเริ่มบันทึกยอดขายหรือแลกรางวัล" />}
             {member && <div className="mt-5">
-              <div className={`staff-selected-member staff-counter-active-member rounded-xl border p-4 flex flex-wrap gap-3 justify-between ${member.balance >= STAMPS ? "is-eligible" : ""}`} data-testid="staff-active-member-summary">
-                <div className="min-w-0"><p className="break-words">{member.display_name}</p><p className="font-mono text-[var(--gold-2)]">{member.member_code}</p>
-                  <div className="flex flex-wrap gap-2 mt-1">{member.balance >= STAMPS && <span className="ready-badge">แลกได้</span>}</div></div>
-                <p className="staff-member-balance font-display">{member.balance}<span>แต้มคงเหลือ</span></p>
+              <div className={`v3-counter-pass staff-selected-member staff-counter-active-member ${member.balance >= STAMPS ? "is-eligible" : ""}`} data-club="kratom" data-testid="staff-active-member-summary">
+                <div className="v3-counter-pass__top">
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">{member.display_name}</p>
+                    <p className="font-mono text-sm text-[var(--gold-2)]">{member.member_code}</p>
+                    <div className="flex flex-wrap gap-2 mt-1">{member.balance >= STAMPS && <span className="ready-badge">แลกได้</span>}</div>
+                  </div>
+                  <p className="staff-member-balance font-display">{member.balance}<span>แต้มคงเหลือ</span></p>
+                </div>
+                <CounterStampSlots balance={member.balance} total={STAMPS} />
+                <div className="v3-counter-pass__meta">
+                  <span className="text-xs text-[var(--muted)]">บัตรกระท่อม · สะสมครบ {STAMPS} แต้มแลกฟรี</span>
+                  <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-xs" onClick={clearCounterMember}>เปลี่ยนสมาชิก</button>
+                </div>
               </div>
               {redeemId === null
                 ? member.balance >= STAMPS
@@ -794,7 +863,7 @@ export default function StaffPage() {
               </section>
             </div>}
           </section>
-          <section className="panel p-5 sm:p-6">
+          <section id="staff-pending-queue" ref={pendingQueueRef} className="panel p-5 sm:p-6 scroll-mt-20">
             <h2 className="font-display text-xl font-semibold">รายการแลกรอส่งมอบ</h2>
             {queue.isLoading ? <div className="mt-4"><StaffRowsSkeleton label="กำลังโหลดรายการแลกรางวัล" rows={2} /></div> : queue.isError ? <ErrorState message={errorText(queue.error)} onRetry={() => void queue.refetch()} retrying={queue.isFetching} /> : !queue.data?.length ? <div className="mt-4"><EmptyState title="ไม่มีรายการรอยืนยัน" /></div>
             : <ul className="list-none p-0 mt-4 space-y-3">{queue.data.map((r) => <li key={r.id} className="rounded-xl border border-[var(--line-2)] p-4"><p className="font-semibold">{r.reward_name}</p><p className="text-sm text-[var(--muted)]">{r.member_nickname || r.member_code} · {r.phone_last4 ? `ลงท้าย ${r.phone_last4} · ` : ""}{r.points_spent} แต้ม</p>
@@ -843,8 +912,23 @@ export default function StaffPage() {
               {cannabisCardQuery.isError && cannabisLookup && <div className="mt-4"><ErrorState message={errorText(cannabisCardQuery.error)} onRetry={() => void cannabisCardQuery.refetch()} retrying={cannabisCardQuery.isFetching} /></div>}
               {!cannabisLookup && <div className="mt-4"><EmptyState title="ค้นหาบัตรกัญชา" body="กรอกรหัสสมาชิกหรือสแกน QR เพื่อเริ่มรายการ" /></div>}
                {cannabisCard && <div className="cannabis-staff-card staff-counter-active-member mt-5" data-testid="staff-active-member-summary">
-                <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold break-words">{cannabisCard.display_name || "สมาชิก"}</p><p className="font-mono text-sm text-[var(--gold-2)]">{cannabisCard.member_code}</p></div><div className="text-right"><strong className="font-display text-3xl text-[var(--emerald-2)]">{cannabisCard.balance}</strong><p className="text-xs text-[var(--muted)]">แต้มแยกจากบัตรกระท่อม</p></div></div>
-                <div className="flex justify-between text-xs mt-4 text-[var(--muted)]"><span>ซื้อสะสม {cannabisCard.lifetime_earned} กรัม</span><span>ใช้แลก {cannabisCard.lifetime_redeemed} แต้ม</span></div>
+                <div className="v3-counter-pass" data-club="cannabis">
+                  <div className="v3-counter-pass__top">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold break-words">{cannabisCard.display_name || "สมาชิก"}</p>
+                      <p className="font-mono text-sm text-[var(--gold-2)]">{cannabisCard.member_code}</p>
+                    </div>
+                    <div className="text-right">
+                      <strong className="font-display text-3xl text-[var(--emerald-2)]">{cannabisCard.balance}</strong>
+                      <p className="text-xs text-[var(--muted)]">แต้มแยกจากบัตรกระท่อม</p>
+                    </div>
+                  </div>
+                  <CounterStampSlots balance={cannabisCard.balance} total={10} />
+                  <div className="v3-counter-pass__meta">
+                    <span className="text-xs text-[var(--muted)]">สะสม {cannabisCard.lifetime_earned} กรัม · แลกแล้ว {cannabisCard.lifetime_redeemed} แต้ม</span>
+                    <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-xs" onClick={clearCounterMember}>เปลี่ยนสมาชิก</button>
+                  </div>
+                </div>
                 {cannabisRedeemId === null
                   ? cannabisCard.balance >= 10
                     ? <div className="mt-4 flex items-center gap-2">
@@ -921,7 +1005,49 @@ export default function StaffPage() {
         {tab === "banking" && <StaffBanking />}
       </div>}
     </main>
+    {auth && (
+      <nav className="v3-ops-dock" data-tone="neon" aria-label="แถบทางลัดพนักงานบนมือถือ">
+        <button type="button" className="v3-ops-dock__btn" data-active={tab === "counter" && !scanning} onClick={() => selectTab("counter")}>
+          <span className="v3-ops-dock__icon-wrap">
+            <BrandIcon name="lightning" size={18} tone={tab === "counter" && !scanning ? "emerald" : "neutral"} />
+            {(queue.data?.length ?? 0) > 0 && <span className="v3-ops-dock__badge">{queue.data?.length}</span>}
+          </span>
+          <span>เคาน์เตอร์</span>
+        </button>
+        <button type="button" className="v3-ops-dock__btn" data-active={tab === "product-sales"} onClick={() => selectTab("product-sales")}>
+          <BrandIcon name="products" size={18} tone={tab === "product-sales" ? "emerald" : "neutral"} />
+          <span>ขายสินค้า</span>
+        </button>
+        <button type="button" className="v3-ops-dock__btn v3-ops-dock__btn--primary" data-scanning={scanning} data-testid="staff-dock-scan" onClick={jumpToQuickScan}>
+          <BrandIcon name="qr" size={19} tone="emerald" />
+          <span>{scanning ? "กำลังสแกน" : "สแกน QR"}</span>
+        </button>
+        <button type="button" className="v3-ops-dock__btn" data-active={tab === "members"} onClick={() => selectTab("members")}>
+          <BrandIcon name="members" size={18} tone={tab === "members" ? "emerald" : "neutral"} />
+          <span>สมาชิก</span>
+        </button>
+        <button type="button" className="v3-ops-dock__btn" data-active={tab === "open"} onClick={() => selectTab("open")}>
+          <BrandIcon name="add" size={18} tone={tab === "open" ? "emerald" : "neutral"} />
+          <span>เปิดบัญชี</span>
+        </button>
+      </nav>
+    )}
   </div>;
+}
+
+function CounterStampSlots({ balance, total }: { balance: number; total: number }) {
+  return (
+    <ol className="v3-counter-pass__slots" aria-label={`ความคืบหน้าแต้มสะสม ${Math.min(balance, total)} จาก ${total}`}>
+      {Array.from({ length: total }, (_, idx) => {
+        const filled = idx < balance;
+        return (
+          <li key={idx} className="v3-counter-pass__slot" data-filled={filled} aria-hidden="true">
+            {filled ? "✓" : idx + 1}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 function Field({ id, label, value, set, type = "text", inputMode }: { id: string; label: string; value: string; set: (v: string) => void; type?: "text" | "password"; inputMode?: "numeric" | "tel" }) {

@@ -43,8 +43,9 @@ const paymentLabels: Record<PaymentMethod, string> = {
   other: "อื่น ๆ",
 };
 
-function bangkokDate() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
+function bangkokDate(offsetDays = 0) {
+  const target = new Date(Date.now() + offsetDays * 86_400_000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(target);
 }
 
 function money(amount: number) {
@@ -61,9 +62,10 @@ function saleTime(createdAt: string) {
 
 export function StaffProductSales() {
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(bangkokDate);
+  const [date, setDate] = useState(() => bangkokDate(0));
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [productQuery, setProductQuery] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [slipFile, setSlipFile] = useState<File | null>(null);
   const [slipPath, setSlipPath] = useState<string | null>(null);
@@ -88,11 +90,19 @@ export function StaffProductSales() {
   const voidSale = useVoidStaffProductSale();
   const availableProducts = products.data ?? [];
   const categories = useMemo(() => [...new Set(availableProducts.map((product) => product.category))], [availableProducts]);
-  const visibleProducts = useMemo(
-    () => categoryFilter ? availableProducts.filter((product) => product.category === categoryFilter) : availableProducts,
-    [availableProducts, categoryFilter],
-  );
+  const visibleProducts = useMemo(() => {
+    const q = productQuery.trim().toLocaleLowerCase("th-TH");
+    return availableProducts.filter((product) => {
+      if (categoryFilter && product.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        product.name.toLocaleLowerCase("th-TH").includes(q) ||
+        product.category.toLocaleLowerCase("th-TH").includes(q)
+      );
+    });
+  }, [availableProducts, categoryFilter, productQuery]);
   const total = cart.reduce((sum, row) => sum + row.product.price_baht * row.quantity, 0);
+  const totalUnits = cart.reduce((sum, row) => sum + row.quantity, 0);
 
   const changeQuantity = (product: QuickSaleProduct, delta: number) => {
     setCart((current) => {
@@ -156,7 +166,7 @@ export function StaffProductSales() {
       });
       requestRef.current = null;
       setCart([]);
-      setDate(bangkokDate());
+      setDate(bangkokDate(0));
       setSlipFile(null);
       setSlipPath(null);
       if (slipInputRef.current) slipInputRef.current.value = "";
@@ -199,6 +209,9 @@ export function StaffProductSales() {
     }
   };
 
+  const todayStr = bangkokDate(0);
+  const yesterdayStr = bangkokDate(-1);
+
   return (
     <div className="space-y-5" data-testid="staff-product-sales">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -209,7 +222,11 @@ export function StaffProductSales() {
         </div>
         <div className="field min-w-44">
           <Label htmlFor="staff-product-sales-date">ประวัติวันที่ (เวลาไทย)</Label>
-          <Input id="staff-product-sales-date" data-testid="input-staff-product-sales-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <Input id="staff-product-sales-date" className="min-h-11" data-testid="input-staff-product-sales-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <div className="v3-chip-row mt-2">
+            <button type="button" className="v3-preset-chip" data-active={date === todayStr} onClick={() => setDate(todayStr)}>วันนี้</button>
+            <button type="button" className="v3-preset-chip" data-active={date === yesterdayStr} onClick={() => setDate(yesterdayStr)}>เมื่อวาน</button>
+          </div>
         </div>
       </header>
 
@@ -217,62 +234,112 @@ export function StaffProductSales() {
         <section className="panel p-4 sm:p-5" aria-labelledby="product-catalog-title">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div><p className="eyebrow">Active catalog</p><h3 id="product-catalog-title" className="font-display text-lg font-semibold">เลือกสินค้า</h3></div>
-            <span className="chip">{availableProducts.length} รายการ</span>
+            <span className="chip">{visibleProducts.length} / {availableProducts.length} รายการ</span>
           </div>
           {products.isLoading ? <LoadingState label="กำลังโหลดสินค้าและราคาปัจจุบัน" compact />
             : products.isError ? <ErrorState message={errorText(products.error)} onRetry={() => void products.refetch()} retrying={products.isFetching} />
               : !availableProducts.length ? <EmptyState title="ไม่มีสินค้าเปิดขายในขณะนี้" />
                 : <>
-                  <div className="field mb-3">
-                    <Label htmlFor="staff-sale-category">หมวดสินค้า</Label>
-                    <select id="staff-sale-category" className="input" value={categoryFilter} data-testid="select-sale-category" onChange={(event) => setCategoryFilter(event.target.value)}>
-                      <option value="">ทุกหมวด</option>
-                      {categories.map((category) => <option key={category} value={category}>{category}</option>)}
-                    </select>
+                  <div className="space-y-3 mb-3">
+                    <div className="field">
+                      <Label htmlFor="staff-sale-search">ค้นหาสินค้าด่วน</Label>
+                      <Input
+                        id="staff-sale-search"
+                        className="min-h-11"
+                        inputMode="search"
+                        placeholder="พิมพ์ชื่อสินค้าหรือหมวดหมู่…"
+                        value={productQuery}
+                        onChange={(event) => setProductQuery(event.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <Label htmlFor="staff-sale-category">หมวดสินค้า</Label>
+                      <select id="staff-sale-category" className="input min-h-11" value={categoryFilter} data-testid="select-sale-category" onChange={(event) => setCategoryFilter(event.target.value)}>
+                        <option value="">ทุกหมวด</option>
+                        {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+                      </select>
+                    </div>
+                    {categories.length > 1 && (
+                      <div className="v3-chip-row" aria-label="ตัวกรองหมวดสินค้าด่วน">
+                        <button type="button" className="v3-filter-chip" data-active={categoryFilter === ""} onClick={() => setCategoryFilter("")}>ทุกหมวด</button>
+                        {categories.map((cat) => (
+                          <button key={cat} type="button" className="v3-filter-chip" data-active={categoryFilter === cat} onClick={() => setCategoryFilter(cat)}>
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 list-none p-0">
-                  {visibleProducts.map((product) => {
-                    const inCart = cart.find((row) => row.product.id === product.id)?.quantity ?? 0;
-                    const outOfStock = product.stock_quantity === 0;
-                    return <li key={product.id}>
-                      <article className="h-full rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3" data-testid={`card-sale-product-${product.id}`}>
-                        <div className="flex gap-3">
-                          {product.has_image
-                            ? <img src={getGetStaffSaleProductImageUrl(encodeURIComponent(product.id))} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
-                            : <div aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-xs text-[var(--muted)]">สินค้า</div>}
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold leading-snug">{product.name}</p>
-                            <p className="text-xs text-[var(--muted)]">{product.category}</p>
-                            <p className="mt-1 font-mono text-sm text-[var(--gold-2)]">{money(product.price_baht)}</p>
-                            <p className="text-xs text-[var(--muted)]">{product.stock_quantity === null
-                              ? "ไม่ติดตามสต็อก"
-                              : `คงเหลือ ${product.stock_quantity.toLocaleString("th-TH")} ${product.stock_unit ?? "ชิ้น"}`}</p>
+                  {!visibleProducts.length ? <EmptyState title="ไม่พบสินค้าที่ตรงกับคำค้นหา" /> : (
+                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 list-none p-0">
+                    {visibleProducts.map((product) => {
+                      const inCart = cart.find((row) => row.product.id === product.id)?.quantity ?? 0;
+                      const outOfStock = product.stock_quantity === 0;
+                      return <li key={product.id}>
+                        <article className="h-full rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3" data-testid={`card-sale-product-${product.id}`}>
+                          <div className="flex gap-3">
+                            {product.has_image
+                              ? <img src={getGetStaffSaleProductImageUrl(encodeURIComponent(product.id))} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                              : <div aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-xs text-[var(--muted)]">สินค้า</div>}
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold leading-snug">{product.name}</p>
+                              <p className="text-xs text-[var(--muted)]">{product.category}</p>
+                              <p className="mt-1 font-mono text-sm text-[var(--gold-2)]">{money(product.price_baht)}</p>
+                              <p className="text-xs text-[var(--muted)]">{product.stock_quantity === null
+                                ? "ไม่ติดตามสต็อก"
+                                : `คงเหลือ ${product.stock_quantity.toLocaleString("th-TH")} ${product.stock_unit ?? "ชิ้น"}`}</p>
+                            </div>
                           </div>
-                        </div>
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <span className="text-sm" aria-live="polite">{inCart ? `ในตะกร้า ${inCart}` : outOfStock ? "สต็อกเป็นศูนย์ · บันทึกขายได้" : "พร้อมขาย"}</span>
-                          <Button type="button" size="sm" variant="outline" disabled={inCart >= 999 || (!inCart && cart.length >= 30)} data-testid={`button-add-sale-product-${product.id}`} onClick={() => changeQuantity(product, 1)}>
-                            {inCart ? "เพิ่มอีก" : "เพิ่ม"}
-                          </Button>
-                        </div>
-                      </article>
-                    </li>;
-                  })}
-                  </ul>
+                          <div className="mt-3 flex items-center justify-between gap-2">
+                            <span className="text-sm" aria-live="polite">{inCart ? `ในตะกร้า ${inCart}` : outOfStock ? "สต็อกเป็นศูนย์ · บันทึกขายได้" : "พร้อมขาย"}</span>
+                            <div className="flex items-center gap-1.5">
+                              {inCart > 0 && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="min-h-11 min-w-11 px-0"
+                                  aria-label={`ลด ${product.name} ออกจากตะกร้า`}
+                                  onClick={() => changeQuantity(product, -1)}
+                                >
+                                  −
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={inCart ? "secondary" : "outline"}
+                                className="min-h-11 px-4"
+                                disabled={inCart >= 999 || (!inCart && cart.length >= 30)}
+                                data-testid={`button-add-sale-product-${product.id}`}
+                                onClick={() => changeQuantity(product, 1)}
+                              >
+                                {inCart ? `+ เพิ่ม (${inCart})` : "เพิ่ม"}
+                              </Button>
+                            </div>
+                          </div>
+                        </article>
+                      </li>;
+                    })}
+                    </ul>
+                  )}
                   {cart.length >= 30 && <p className="mt-2 text-xs text-[var(--muted)]" role="status">บิลหนึ่งเลือกสินค้าได้สูงสุด 30 รายการ</p>}
                 </>}
         </section>
 
-        <section className="panel p-4 sm:p-5" aria-labelledby="sale-cart-title">
-          <div className="mb-4"><p className="eyebrow">Current sale</p><h3 id="sale-cart-title" className="font-display text-lg font-semibold">ตะกร้าขาย</h3></div>
+        <section id="sale-cart-section" className="panel p-4 sm:p-5 scroll-mt-20" aria-labelledby="sale-cart-title">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div><p className="eyebrow">Current sale</p><h3 id="sale-cart-title" className="font-display text-lg font-semibold">ตะกร้าขาย</h3></div>
+            {cart.length > 0 && <Button type="button" variant="ghost" size="sm" className="min-h-11 text-xs" onClick={() => setCart([])}>ล้างตะกร้า</Button>}
+          </div>
           {!cart.length ? <div className="rounded-xl border border-dashed border-[var(--line)] p-5 text-center text-sm text-[var(--muted)]">เลือกสินค้าจากรายการเพื่อเริ่มตะกร้า</div>
             : <ul className="mb-4 divide-y divide-[var(--line)] list-none p-0">
               {cart.map(({ product, quantity }) => <li key={product.id} className="flex items-center gap-3 py-3" data-testid={`row-cart-product-${product.id}`}>
                 <div className="min-w-0 flex-1"><p className="font-medium">{product.name}</p><p className="text-xs text-[var(--muted)]">{money(product.price_baht)} × {quantity} = {money(product.price_baht * quantity)}</p></div>
                 <div className="flex items-center gap-2">
-                  <Button type="button" variant="outline" size="icon" aria-label={`ลดจำนวน ${product.name}`} data-testid={`button-decrease-${product.id}`} onClick={() => changeQuantity(product, -1)}>−</Button>
+                  <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11" aria-label={`ลดจำนวน ${product.name}`} data-testid={`button-decrease-${product.id}`} onClick={() => changeQuantity(product, -1)}>−</Button>
                   <span className="w-7 text-center font-mono" aria-label={`จำนวน ${quantity}`}>{quantity}</span>
-                  <Button type="button" variant="outline" size="icon" disabled={quantity >= 999} aria-label={`เพิ่มจำนวน ${product.name}`} data-testid={`button-increase-${product.id}`} onClick={() => changeQuantity(product, 1)}>+</Button>
+                  <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11" disabled={quantity >= 999} aria-label={`เพิ่มจำนวน ${product.name}`} data-testid={`button-increase-${product.id}`} onClick={() => changeQuantity(product, 1)}>+</Button>
                 </div>
               </li>)}
             </ul>}
@@ -284,7 +351,7 @@ export function StaffProductSales() {
           </fieldset>
           <div className="field mb-4">
             <Label htmlFor="sale-slip-upload">แนบสลิป (ไม่บังคับ)</Label>
-            <Input ref={slipInputRef} id="sale-slip-upload" data-testid="input-sale-slip" type="file" accept="image/jpeg,image/png,image/webp" disabled={createSale.isPending || uploadingSlip} onChange={(event) => {
+            <Input ref={slipInputRef} id="sale-slip-upload" className="min-h-11" data-testid="input-sale-slip" type="file" accept="image/jpeg,image/png,image/webp" disabled={createSale.isPending || uploadingSlip} onChange={(event) => {
               setSlipFile(event.target.files?.[0] ?? null);
               setSlipPath(null);
               setUploadError("");
@@ -298,13 +365,20 @@ export function StaffProductSales() {
             <strong className="font-mono text-xl text-[var(--gold-2)]" data-testid="text-sale-total">{money(total)}</strong>
           </div>
           {formError && <p className="field-error mt-3" role="alert" data-testid="status-sale-error">{formError}</p>}
-          <Button type="submit" size="lg" className="mt-4 w-full" disabled={!cart.length || createSale.isPending || uploadingSlip} data-testid="button-submit-product-sale">
+          <Button type="submit" size="lg" className="mt-4 w-full min-h-12" disabled={!cart.length || createSale.isPending || uploadingSlip} data-testid="button-submit-product-sale">
             {uploadingSlip ? "กำลังอัปโหลดสลิป..." : createSale.isPending ? "กำลังบันทึก..." : "ยืนยันและบันทึกการขาย"}
           </Button>
           {total > 100_000_000 && <p className="field-error mt-2" role="alert">ยอดรวมต่อบิลต้องไม่เกิน 100,000,000 บาท</p>}
           {createSale.isPending && <p className="mt-2 text-center text-xs text-[var(--muted)]" role="status">กำลังบันทึกอย่างปลอดภัย กรุณารอสักครู่</p>}
         </section>
       </form>
+
+      {cart.length > 0 && (
+        <a href="#sale-cart-section" className="v3-pos-floating-bar" data-testid="pos-floating-cart-bar">
+          <span>ในตะกร้า {totalUnits} ชิ้น · <strong>{money(total)}</strong></span>
+          <span>ชำระเงิน ↓</span>
+        </a>
+      )}
 
       <section className="panel p-4 sm:p-5" aria-labelledby="staff-sales-history-title">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
@@ -328,11 +402,11 @@ export function StaffProductSales() {
           <form onSubmit={(event) => void submitVoid(event)} className="space-y-4">
             <div className="field">
               <Label htmlFor="sale-void-reason">เหตุผลการยกเลิก</Label>
-              <Input id="sale-void-reason" value={voidReason} maxLength={200} minLength={3} required data-testid="input-sale-void-reason" onChange={(event) => setVoidReason(event.target.value)} />
+              <Input id="sale-void-reason" className="min-h-11" value={voidReason} maxLength={200} minLength={3} required data-testid="input-sale-void-reason" onChange={(event) => setVoidReason(event.target.value)} />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={voidSale.isPending} onClick={() => setVoidTarget(null)}>กลับ</Button>
-              <Button type="submit" variant="destructive" disabled={voidReason.trim().length < 3 || voidSale.isPending} data-testid="button-confirm-sale-void">{voidSale.isPending ? "กำลังยกเลิก..." : "ยืนยันยกเลิก"}</Button>
+              <Button type="button" variant="outline" className="min-h-11" disabled={voidSale.isPending} onClick={() => setVoidTarget(null)}>กลับ</Button>
+              <Button type="submit" variant="destructive" className="min-h-11" disabled={voidReason.trim().length < 3 || voidSale.isPending} data-testid="button-confirm-sale-void">{voidSale.isPending ? "กำลังยกเลิก..." : "ยืนยันยกเลิก"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -342,19 +416,25 @@ export function StaffProductSales() {
 }
 
 export function OwnerProductSales() {
-  const [date, setDate] = useState(bangkokDate);
+  const [date, setDate] = useState(() => bangkokDate(0));
   const params = useMemo(() => ({ date }), [date]);
   const queryKey = getListOwnerProductSalesQueryKey(params);
   const report = useListOwnerProductSales(params, {
     query: { queryKey, retry: false },
   });
+  const todayStr = bangkokDate(0);
+  const yesterdayStr = bangkokDate(-1);
 
   return <section className="space-y-4" data-testid="owner-product-sales">
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="eyebrow">Non-loyalty product ledger</p><h2 className="font-display text-2xl font-semibold">รายงานขายสินค้าทั่วไป</h2><p className="mt-1 text-sm text-[var(--muted)]">ตรวจสอบได้อย่างเดียว · ไม่รวมในบัญชีขายสะสมแต้ม</p></div>
       <div className="field min-w-44">
         <Label htmlFor="owner-product-sales-date">วันที่ (เวลาไทย)</Label>
-        <Input id="owner-product-sales-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} data-testid="input-owner-product-sales-date" />
+        <Input id="owner-product-sales-date" className="min-h-11" type="date" value={date} onChange={(event) => setDate(event.target.value)} data-testid="input-owner-product-sales-date" />
+        <div className="v3-chip-row mt-2">
+          <button type="button" className="v3-preset-chip" data-active={date === todayStr} onClick={() => setDate(todayStr)}>วันนี้</button>
+          <button type="button" className="v3-preset-chip" data-active={date === yesterdayStr} onClick={() => setDate(yesterdayStr)}>เมื่อวาน</button>
+        </div>
       </div>
     </header>
     {report.isLoading ? <LoadingState label="กำลังโหลดรายงานขายสินค้า" />
