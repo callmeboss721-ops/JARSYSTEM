@@ -11,7 +11,8 @@
     "test:catalog-csv": "node --experimental-strip-types --test src/components/brand/owner-products-csv.test.ts",
     "test:pricing": "node --experimental-strip-types --test src/components/brand/loyalty-api.test.ts",
     "test:reports-csv": "node --experimental-strip-types --test src/components/brand/owner-reports-csv.test.ts",
-    "test:wallet-contract": "node --experimental-strip-types --test src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts"
+    "test:wallet-contract": "node --experimental-strip-types --test src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts",
+    "test:vercel-connect": "node --experimental-strip-types --test src/lib/vercel-connect.test.ts"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -77,6 +78,7 @@
     "@tailwindcss/postcss": "4.3.3",
     "@tanstack/react-query": "catalog:",
     "@thesvg/ui-react": "4.4.0",
+    "@vercel/connect": "^2.9.6",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/jaguar-spk-design-system": "workspace:*",
     "@zxing/browser": "0.1.5",
