@@ -19,11 +19,20 @@ export const metadata: Metadata = {
     title: "รู้จัก JAGUAR SPK | 97/56 ซอยบุญศิริ 6",
     description: "เปิด 24 ชั่วโมง โทร 0996125914 พร้อมบัตรสมาชิกดิจิทัล",
     type: "website",
+    images: [
+      {
+        url: "/brand/og-share-2026.jpg",
+        width: 1200,
+        height: 630,
+        alt: "JAGUAR SPK — บัตรสมาชิกดิจิทัล",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "รู้จัก JAGUAR SPK | 97/56 ซอยบุญศิริ 6",
     description: "เปิด 24 ชั่วโมง โทร 0996125914 พร้อมบัตรสมาชิกดิจิทัล",
+    images: ["/brand/og-share-2026.jpg"],
   },
 };
 
