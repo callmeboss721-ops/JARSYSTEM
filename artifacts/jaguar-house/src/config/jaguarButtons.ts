@@ -272,3 +272,36 @@ export const JAGUAR_SHOWCASE_PRODUCTS: readonly JaguarShowcaseProduct[] = [
     badgeText: "โปร 3G ร้อย",
   },
 ] as const;
+
+/* ------------------------------------------------------------------
+ * jaguar_spk_svg_pack_2026 — imported pack (public/assets/icons/svg/pack-2026)
+ * Mono icons (currentColor) render with type "svg" (CSS mask → follows button colour).
+ * Multi-colour artwork (stamps, foil, logo, pin) renders with type "png" path = plain <img>.
+ * ------------------------------------------------------------------ */
+const PACK = "/assets/icons/svg/pack-2026";
+
+export const JAGUAR_SVG_PACK_2026: readonly JaguarIconEntry[] = [
+  { id: "pack-nav-home", label: "หน้าแรก", src: `${PACK}/nav/nav-home.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนหน้าแรก" },
+  { id: "pack-nav-menu", label: "เมนู", src: `${PACK}/nav/nav-menu.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนเมนู" },
+  { id: "pack-nav-cart", label: "ตะกร้า", src: `${PACK}/nav/nav-cart.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนตะกร้า" },
+  { id: "pack-nav-vip", label: "VIP", src: `${PACK}/nav/nav-vip.svg`, type: "svg", defaultGlow: "gold", alt: "ไอคอนมงกุฎ VIP" },
+  { id: "pack-nav-track", label: "ติดตาม", src: `${PACK}/nav/nav-track.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนติดตาม" },
+  { id: "pack-line", label: "LINE", src: `${PACK}/actions/line.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอน LINE" },
+  { id: "pack-phone", label: "โทร", src: `${PACK}/actions/phone.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนโทรศัพท์" },
+  { id: "pack-qr", label: "สแกน QR", src: `${PACK}/actions/qr-scan.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนสแกน QR" },
+  { id: "pack-delivery", label: "จัดส่ง", src: `${PACK}/actions/delivery.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนจัดส่ง" },
+  { id: "pack-clock", label: "24 ชม.", src: `${PACK}/actions/clock-24h.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนเปิด 24 ชั่วโมง" },
+  { id: "pack-search", label: "ค้นหา", src: `${PACK}/actions/search.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนค้นหา" },
+  { id: "pack-plus", label: "เพิ่ม", src: `${PACK}/actions/plus.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนเพิ่ม" },
+  { id: "pack-check", label: "ยืนยัน", src: `${PACK}/actions/check.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนยืนยัน" },
+  { id: "pack-arrow", label: "ถัดไป", src: `${PACK}/actions/arrow-right.svg`, type: "svg", defaultGlow: "neon", alt: "ไอคอนลูกศร" },
+  { id: "pack-star", label: "แต้ม", src: `${PACK}/actions/star.svg`, type: "svg", defaultGlow: "gold", alt: "ไอคอนดาวแต้ม" },
+  { id: "pack-stamp-kratom", label: "แสตมป์ท่อม", src: `${PACK}/cards/stamp-kratom-gold.svg`, type: "png", defaultGlow: "gold", alt: "แสตมป์ทอง KRATOM" },
+  { id: "pack-stamp-cannabis", label: "แสตมป์กัญ", src: `${PACK}/cards/stamp-cannabis-green.svg`, type: "png", defaultGlow: "neon", alt: "แสตมป์เขียว CANNABIS" },
+  { id: "pack-stamp-empty", label: "ช่องว่าง", src: `${PACK}/cards/stamp-empty.svg`, type: "png", defaultGlow: "none", alt: "ช่องแสตมป์ว่าง" },
+  { id: "pack-map-pin", label: "หมุดร้าน", src: `${PACK}/cards/map-pin-jaguar.svg`, type: "png", defaultGlow: "neon", alt: "หมุดแผนที่ JAGUAR" },
+  { id: "pack-qr-frame", label: "กรอบ QR", src: `${PACK}/cards/qr-frame-corners.svg`, type: "png", defaultGlow: "none", alt: "กรอบมุม QR" },
+  { id: "pack-foil", label: "VIP Foil", src: `${PACK}/cards/vip-card-foil.svg`, type: "png", defaultGlow: "gold", alt: "พื้นบัตร VIP ฟอยล์" },
+  { id: "pack-logo-icon", label: "โลโก้ JS", src: `${PACK}/brand/logo-icon.svg`, type: "png", defaultGlow: "none", alt: "โลโก้ JAGUAR SPK แบบไอคอน" },
+  { id: "pack-logo-full", label: "โลโก้เต็ม", src: `${PACK}/brand/logo-full.svg`, type: "png", defaultGlow: "none", alt: "โลโก้ JAGUAR SPK แบบเต็ม" },
+];

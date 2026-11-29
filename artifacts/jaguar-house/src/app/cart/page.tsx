@@ -89,7 +89,7 @@ export default function CartPage() {
                   {copied ? "คัดลอกแล้ว ✓" : "คัดลอกสรุปรายการ"}
                 </button>
                 <a href={STORE.lineUrl} target="_blank" rel="noopener noreferrer">
-                  <V3Icon name="chat" size={18} /> ส่งทาง LINE
+                  <V3Icon name="line" size={18} /> ส่งทาง LINE
                 </a>
                 <a href={`tel:${STORE.phoneTel}`}>
                   <V3Icon name="phone" size={18} /> โทร {STORE.phoneDisplay}

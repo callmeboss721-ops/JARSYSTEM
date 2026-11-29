@@ -23,7 +23,13 @@ export type V3IconName =
   | "cart"
   | "menu"
   | "truck"
-  | "chat";
+  | "chat"
+  | "nav_home"
+  | "nav_menu"
+  | "nav_cart"
+  | "nav_vip"
+  | "nav_track"
+  | "line";
 
 /* Glyphs sourced from design-system/icons.svg (theSVG, MIT License, 24x24 stroke 1.75). */
 const GLYPHS: Record<V3IconName, ReactNode> = {
@@ -174,6 +180,41 @@ const GLYPHS: Record<V3IconName, ReactNode> = {
   ),
   chat: (
     <path d="M20.5 11.5a8 8 0 0 1-11.6 7.2L3.5 20.5l1.8-5A8 8 0 1 1 20.5 11.5Z" />
+  ),
+  /* ---- jaguar_spk_svg_pack_2026 (public/assets/icons/svg/pack-2026) ---- */
+  nav_home: <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />,
+  nav_menu: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  nav_cart: (
+    <>
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+    </>
+  ),
+  nav_vip: (
+    <>
+      <path d="M2 18h20l-2-11-4.5 4.5L12 5l-3.5 6.5L4 7 2 18z" />
+      <line x1="2" y1="21" x2="22" y2="21" />
+    </>
+  ),
+  nav_track: (
+    <>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </>
+  ),
+  line: (
+    <path
+      style={{ fill: "currentColor", stroke: "none" }}
+      d="M12 2C6.48 2 2 5.79 2 10.46c0 4.19 3.55 7.7 8.35 8.36.33.07.77.22.88.5.1.26.07.66.03.92l-.14.86c-.04.26-.2 1.01.89.55 1.09-.46 5.87-3.46 8.01-5.92C21.37 14.23 22 12.43 22 10.46 22 5.79 17.52 2 12 2zm-3.5 11.2H6.4a.55.55 0 0 1-.55-.55V8.3a.55.55 0 0 1 1.1 0v3.8h1.55a.55.55 0 0 1 0 1.1zm1.95-.55a.55.55 0 0 1-1.1 0V8.3a.55.55 0 0 1 1.1 0v4.35zm4.65 0a.55.55 0 0 1-.97.35l-2.08-2.82v2.47a.55.55 0 0 1-1.1 0V8.3a.55.55 0 0 1 .98-.35l2.07 2.82V8.3a.55.55 0 0 1 1.1 0v4.35zm3.3-3.25h-1.5v.8h1.5a.55.55 0 0 1 0 1.1h-1.5v.8h1.5a.55.55 0 0 1 0 1.1h-2.05a.55.55 0 0 1-.55-.55V8.3c0-.3.25-.55.55-.55h2.05a.55.55 0 0 1 0 1.1h-1.5v.55h1.5a.55.55 0 0 1 0 1.1z"
+    />
   ),
 };
 

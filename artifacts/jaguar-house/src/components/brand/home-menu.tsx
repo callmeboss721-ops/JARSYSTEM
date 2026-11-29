@@ -67,7 +67,7 @@ export function HomeMenu() {
           className="btn btn-secondary"
           data-testid="home-menu-line"
         >
-          <V3Icon name="chat" size={17} />
+          <V3Icon name="line" size={17} />
           <span>แชท LINE {STORE.lineHandle}</span>
         </a>
       </div>

@@ -20,12 +20,12 @@ type NavItem = {
 };
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "หน้าแรก", icon: "house", match: (p) => p === "/", testId: "nav-home" },
-  { href: "/menu", label: "เมนู", icon: "menu", match: (p) => p === "/menu", testId: "nav-menu" },
+  { href: "/", label: "หน้าแรก", icon: "nav_home", match: (p) => p === "/", testId: "nav-home" },
+  { href: "/menu", label: "เมนู", icon: "nav_menu", match: (p) => p === "/menu", testId: "nav-menu" },
   {
     href: "/cart",
     label: "ตะกร้า",
-    icon: "cart",
+    icon: "nav_cart",
     match: (p) => p === "/cart",
     testId: "nav-cart",
     badge: true,
@@ -33,11 +33,11 @@ const NAV_ITEMS: readonly NavItem[] = [
   {
     href: "/card",
     label: "VIP",
-    icon: "crown",
+    icon: "nav_vip",
     match: (p) => p === "/card" || p.startsWith("/card/") || p === "/cannabis-card",
     testId: "nav-card",
   },
-  { href: "/track", label: "ติดตาม", icon: "truck", match: (p) => p === "/track", testId: "nav-track" },
+  { href: "/track", label: "ติดตาม", icon: "nav_track", match: (p) => p === "/track", testId: "nav-track" },
 ];
 
 /** Mobile-only (hidden ≥768px) 5-button bottom navigation, 66px + safe-area. */
