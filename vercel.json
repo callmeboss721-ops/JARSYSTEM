@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @workspace/jaguar-spk-design-system run tokens && pnpm --filter @workspace/jaguar-house run build",
+  "outputDirectory": "artifacts/jaguar-house/.next"
+}
