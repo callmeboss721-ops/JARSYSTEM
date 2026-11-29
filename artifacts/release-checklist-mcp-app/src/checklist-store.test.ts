@@ -7,7 +7,8 @@ test("store initializes default v1.0.0 release and computes readiness summary", 
   const snap = store.getSnapshot();
   assert.equal(snap.releaseId, "v1.0.0");
   assert.ok(snap.items.length >= 4);
-  assert.equal(snap.summary.readyToShip, false);
+  assert.equal(snap.summary.readyToShip, true);
+  assert.equal(snap.summary.percent, 100);
   assert.equal(snap.summary.total, snap.items.length);
 });
 
