@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Release Checklist — Side Panel Board</title>
+    <style>
+      :root {
+        --bg: var(--color-background-primary, #080d0a);
+        --surface: var(--color-background-secondary, #101913);
+        --surface-2: var(--color-background-tertiary, #16231b);
+        --text: var(--color-text-primary, #f6f4e8);
+        --muted: var(--color-text-secondary, #9eb0a3);
+        --border: var(--color-border-primary, rgba(246, 244, 232, 0.12));
+        --accent: #00e38c;
+        --gold: #d4af37;
+        --warn: #ffc24b;
+        --danger: #ff5a5a;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 16px;
+        line-height: 1.4;
+      }
+      .board-shell { display: grid; gap: 14px; max-width: 1120px; margin: 0 auto; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        background: rgba(212, 175, 55, 0.14);
+        color: var(--gold);
+      }
+      .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        min-height: 30px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .chip.active {
+        color: var(--accent);
+        border-color: rgba(0, 227, 140, 0.45);
+        background: rgba(0, 227, 140, 0.12);
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      .col {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .col-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .col[data-col="blocked"] .col-head { color: var(--danger); }
+      .col[data-col="in_progress"] .col-head { color: var(--warn); }
+      .col[data-col="done"] .col-head { color: var(--accent); }
+      .item-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        display: grid;
+        gap: 6px;
+      }
+      .item-title { font-size: 13px; font-weight: 600; }
+      .item-notes { font-size: 12px; color: var(--muted); }
+      .item-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+      .item-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+      .mini-btn {
+        font-size: 11px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .mini-btn.danger { color: var(--danger); border-color: rgba(255, 90, 90, 0.35); }
+      .add-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .add-panel input, .add-panel select {
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 12px;
+      }
+      .btn {
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 227, 140, 0.45);
+        background: rgba(0, 227, 140, 0.14);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .error { font-size: 12px; color: var(--danger); }
+    </style>
+  </head>
+  <body>
+    <main id="board" class="board-shell" aria-live="polite">
+      <p style="font-size:13px;color:var(--muted)">Loading release board...</p>
+    </main>
+    <script type="module" src="./panel.ts"></script>
+  </body>
+</html>

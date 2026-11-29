@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Release Checklist — Inline</title>
+    <style>
+      :root {
+        --bg: var(--color-background-primary, #0b110d);
+        --surface: var(--color-background-secondary, #121b15);
+        --surface-hover: var(--color-background-tertiary, #18251d);
+        --text: var(--color-text-primary, #f6f4e8);
+        --muted: var(--color-text-secondary, #a2b0a6);
+        --border: var(--color-border-primary, rgba(246, 244, 232, 0.12));
+        --accent: #00e38c;
+        --gold: #d4af37;
+        --danger: #ff5a5a;
+        --warn: #ffc24b;
+        --radius: var(--border-radius-lg, 14px);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        background: transparent;
+        color: var(--text);
+        line-height: 1.4;
+      }
+      .card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        display: grid;
+        gap: 12px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .title-wrap { display: flex; align-items: center; gap: 8px; }
+      .release-tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.16);
+        color: var(--gold);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+      }
+      .verdict {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .verdict.ready { background: rgba(0, 227, 140, 0.15); color: var(--accent); }
+      .verdict.pending { background: rgba(255, 194, 75, 0.15); color: var(--warn); }
+      .verdict.blocked { background: rgba(255, 90, 90, 0.16); color: var(--danger); }
+      .progress-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--surface-hover);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--gold), var(--accent));
+        transition: width 180ms ease;
+      }
+      .stats {
+        display: flex;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+      .stats b { color: var(--text); }
+      .list {
+        list-style: none;
+        display: grid;
+        gap: 6px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .check-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        border: 1.5px solid var(--border);
+        background: transparent;
+        color: #06140d;
+        font-weight: 800;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .check-btn[data-done="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .row-title { font-size: 13px; font-weight: 500; }
+      .row-title.done { text-decoration: line-through; color: var(--muted); }
+      .row-meta { font-size: 11px; color: var(--muted); }
+      .pill {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .pill[data-status="blocked"] { color: var(--danger); border-color: rgba(255, 90, 90, 0.45); }
+      .pill[data-status="in_progress"] { color: var(--warn); border-color: rgba(255, 194, 75, 0.45); }
+      .pill[data-status="done"] { color: var(--accent); border-color: rgba(0, 227, 140, 0.45); }
+      .add-form {
+        display: flex;
+        gap: 6px;
+      }
+      .add-form input {
+        flex: 1;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+      }
+      .btn {
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-hover);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: rgba(0, 227, 140, 0.16);
+        border-color: rgba(0, 227, 140, 0.4);
+        color: var(--accent);
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .error { font-size: 12px; color: var(--danger); }
+    </style>
+  </head>
+  <body>
+    <main id="app" class="card" aria-live="polite">
+      <p style="font-size:13px;color:var(--muted)">Loading release checklist...</p>
+    </main>
+    <script type="module" src="./inline.ts"></script>
+  </body>
+</html>
