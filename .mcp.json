@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "release-checklist": {
+      "url": "https://release-checklist-mcp-app.vercel.app/mcp"
+    }
+  }
+}

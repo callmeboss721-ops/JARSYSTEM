@@ -9,7 +9,7 @@ An MCP App plugin built with [`@modelcontextprotocol/ext-apps`](https://www.npmj
 
 1. Set the Vercel project **Root Directory** to `artifacts/release-checklist-mcp-app`.
 2. Vercel reads `vercel.json` (`pnpm run build`), compiles the single-file MCP App HTML views into `dist/ui/`, and exposes Streamable HTTP MCP at:
-   - `https://<your-vercel-app>.vercel.app/mcp` (rewritten to `/api/mcp`)
+   - `https://release-checklist-mcp-app.vercel.app/mcp` (rewritten to `/api/mcp`)
 3. *(Note on persistence)*: Serverless instances use in-memory state per warm instance unless backed by an external store or `CHECKLIST_STORE_PATH` on a persistent server.
 
 ## Local Development
@@ -36,7 +36,7 @@ pnpm --filter @workspace/release-checklist-mcp-app run start:stdio
 {
   "mcpServers": {
     "release-checklist": {
-      "url": "https://<your-vercel-app>.vercel.app/mcp"
+      "url": "https://release-checklist-mcp-app.vercel.app/mcp"
     }
   }
 }
