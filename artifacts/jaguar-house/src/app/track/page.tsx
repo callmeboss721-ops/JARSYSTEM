@@ -49,7 +49,7 @@ export default function TrackPage() {
 
         <div className="v3-home-menu__cta">
           <a href={STORE.lineUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            <V3Icon name="chat" size={17} />
+            <V3Icon name="line" size={17} />
             <span>เช็กสถานะทาง LINE</span>
           </a>
           <a href={`tel:${STORE.phoneTel}`} className="btn btn-secondary">

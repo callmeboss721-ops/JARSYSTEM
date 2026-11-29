@@ -13,6 +13,7 @@ import {
 } from "@/components/ui-kit";
 import {
   JAGUAR_ASSET_GALLERY,
+  JAGUAR_SVG_PACK_2026,
   JAGUAR_BOTTOM_NAV_ITEMS,
   JAGUAR_CONTACT_LINKS,
   JAGUAR_FILTER_CATEGORIES,
@@ -423,6 +424,41 @@ export default function UiShowcasePage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* 2b. Imported jaguar_spk_svg_pack_2026 */}
+        <section className="jg-card space-y-4" aria-labelledby="sec-svg-pack-2026" data-testid="svg-pack-2026">
+          <div>
+            <p className="v3-layer-kicker">02B · SVG PACK 2026</p>
+            <h2 id="sec-svg-pack-2026" className="font-display text-xl font-bold mt-1">
+              ชุดไอคอน jaguar_spk_svg_pack_2026 ({JAGUAR_SVG_PACK_2026.length} ไฟล์)
+            </h2>
+            <p className="text-xs text-[var(--text-2)] mt-1">
+              ไอคอนเส้นใช้ <code>currentColor</code> เปลี่ยนสีตามสถานะ · กราฟิกหลายสี (แสตมป์ / ฟอยล์ / โลโก้) แสดงสีจริงจากไฟล์ ·
+              ที่อยู่ไฟล์ <code>/assets/icons/svg/pack-2026/</code>
+            </p>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3">
+            {JAGUAR_SVG_PACK_2026.map((entry) => (
+              <div
+                key={entry.id}
+                className={`rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3 flex flex-col items-center justify-center gap-2 text-center ${
+                  entry.defaultGlow === "gold" ? "text-[var(--gold-2)]" : "text-[var(--neon)]"
+                }`}
+              >
+                <div className="h-12 w-12 rounded-xl border border-[var(--line)] bg-[var(--surface)] grid place-items-center">
+                  <AssetIcon
+                    src={entry.src}
+                    type={entry.type}
+                    size={entry.type === "png" ? 38 : 24}
+                    glowColor={entry.type === "svg" ? galleryGlow : "none"}
+                    alt={entry.alt}
+                  />
+                </div>
+                <span className="text-xs font-semibold text-[var(--text)] leading-tight">{entry.label}</span>
+              </div>
+            ))}
           </div>
         </section>
 
