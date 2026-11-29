@@ -1,15 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MemberShell } from "@/components/brand/member-shell";
 import { RankEmblem } from "@/components/brand/rank-emblem";
 import { EmptyState, ErrorState, LoadingState, Modal, SignedOutState } from "@/components/brand/ui";
 import { api, errorText, json, type MemberCardData, type RewardData, type RedemptionData } from "@/components/brand/loyalty-api";
+import {
+  canRequestRewardRedemption,
+  createRedemptionAttemptTracker,
+  createSingleFlightGuard,
+  hasActivePendingRedemption,
+} from "@/components/brand/redemption-guard";
 
 export default function RedeemPage() {
   const qc = useQueryClient();
+  const attemptTrackerRef = useRef(createRedemptionAttemptTracker());
+  const submitGuardRef = useRef(createSingleFlightGuard());
   const redeemData = useQuery<{ card: MemberCardData; rewards: RewardData[] }>({
     queryKey: ["/api/loyalty/redeem-page"],
     queryFn: async () => {
@@ -41,24 +49,35 @@ export default function RedeemPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [pending, setPending] = useState(false);
-  const [requestId, setRequestId] = useState<string | null>(null);
+
+  const hasPending = hasActivePendingRedemption(history.data);
+
   const request = async () => {
-    if (!picked) return;
-    setPending(true); setError("");
-    const requestIdForAttempt = requestId ?? crypto.randomUUID();
-    setRequestId(requestIdForAttempt);
-    try {
-      const result = await api<RedemptionData>("/api/loyalty/redemptions", json("POST", {
-        reward_id: picked.id, request_id: requestIdForAttempt,
-      }));
-      setSuccess(result.reward_name || picked.name); setPicked(null);
-      setRequestId(null);
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["/api/loyalty/redeem-page"] }),
-        qc.invalidateQueries({ queryKey: ["/api/loyalty/card"] }),
-        qc.invalidateQueries({ queryKey: ["/api/loyalty/redemptions"] }),
-      ]);
-    } catch (ex) { setError(errorText(ex)); } finally { setPending(false); }
+    if (!picked || submitGuardRef.current.isBusy() || hasPending) return;
+    const targetReward = picked;
+    const requestIdForAttempt = attemptTrackerRef.current.getOrCreateRequestId(targetReward.id);
+    await submitGuardRef.current.run(async () => {
+      setPending(true);
+      setError("");
+      try {
+        const result = await api<RedemptionData>("/api/loyalty/redemptions", json("POST", {
+          reward_id: targetReward.id,
+          request_id: requestIdForAttempt,
+        }));
+        attemptTrackerRef.current.clear(targetReward.id);
+        setSuccess(result.reward_name || targetReward.name);
+        setPicked(null);
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: ["/api/loyalty/redeem-page"] }),
+          qc.invalidateQueries({ queryKey: ["/api/loyalty/card"] }),
+          qc.invalidateQueries({ queryKey: ["/api/loyalty/redemptions"] }),
+        ]);
+      } catch (ex) {
+        setError(errorText(ex));
+      } finally {
+        setPending(false);
+      }
+    });
   };
   if (redeemData.isLoading) return <MemberShell signedIn={false}><LoadingState label="กำลังโหลดแต้มและของรางวัล" /></MemberShell>;
   if ((redeemData.error as {status?:number} | null)?.status === 401) return <MemberShell signedIn={false}><div className="max-w-md mx-auto"><SignedOutState /></div></MemberShell>;
@@ -78,18 +97,27 @@ export default function RedeemPage() {
          <button className="btn btn-ghost !min-h-11" onClick={() => setSuccess("")}>ปิด</button>
        </div>
      </div>}
+     {hasPending && <p role="status" className="mb-5 rounded-xl border border-[var(--gold-line)] px-4 py-3 text-sm text-[var(--gold-2)]">คุณมีคำขอแลกรางวัลรอยืนยันอยู่แล้ว 1 รายการ · แสดงบัตรที่เคาน์เตอร์ก่อนส่งคำขอใหม่</p>}
      {card.balance < 10 && <p className="mb-5 rounded-xl border border-[var(--glass-line)] px-4 py-3 text-sm text-[var(--gold-2)]">ต้องมีอย่างน้อย 10 แต้มจึงจะแลกได้ · ขาดอีก {10 - card.balance} แต้ม</p>}
     <div className="grid gap-7 lg:grid-cols-[1.3fr_.7fr] items-start">
       <section>
         <h2 className="font-display text-xl font-semibold mb-4">ของรางวัล</h2>
          {!activeRewards.length ? <EmptyState title="ยังไม่มีรางวัลเปิดให้แลก" body="รายการใหม่จะแสดงที่นี่เมื่อทางร้านเปิดใช้งาน" />
-         : <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">{activeRewards.map(r => <li key={r.id} className="redeem-reward panel p-5 flex flex-col gap-3">
+         : <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">{activeRewards.map(r => {
+          const eligible = canRequestRewardRedemption({
+            balance: card.balance,
+            pointsCost: r.points_cost,
+            hasPending,
+            isSubmitting: pending,
+          });
+          return <li key={r.id} className="redeem-reward panel p-5 flex flex-col gap-3">
           <div className="flex justify-between gap-2"><h3 className="font-display text-lg font-semibold">{r.name}</h3><span className="text-sm text-[var(--gold-2)] whitespace-nowrap">{r.points_cost} แต้ม</span></div>
           {r.description && <p className="text-sm text-[var(--muted)]">{r.description}</p>}
-           <button className="btn btn-redeem mt-auto" disabled={card.balance < r.points_cost || card.balance < 10} onClick={() => { setPicked(r); setRequestId(crypto.randomUUID()); setError(""); }}>
-             {card.balance >= r.points_cost && card.balance >= 10 ? "ขอแลกรางวัลนี้" : `ต้องมี ${Math.max(r.points_cost,10)} แต้ม`}
+           <button className="btn btn-redeem mt-auto" disabled={!eligible} onClick={() => { attemptTrackerRef.current.getOrCreateRequestId(r.id); setPicked(r); setError(""); }}>
+             {hasPending ? "มีคำขอรอยืนยัน" : eligible ? "ขอแลกรางวัลนี้" : `ต้องมี ${Math.max(r.points_cost,10)} แต้ม`}
           </button>
-        </li>)}</ul>}
+        </li>;
+         })}</ul>}
       </section>
        <section id="pending-redemptions" className="panel p-5 scroll-mt-24">
          <h2 className="font-display text-lg font-semibold mb-3 flex items-center gap-2"><RankEmblem name="cosmic-world" size={22} />คำขอรอยืนยัน <span className="ml-auto font-mono text-sm">{pendingRequests.length}</span></h2>
@@ -98,7 +126,7 @@ export default function RedeemPage() {
       </section>
     </div>
     <Modal open={!!picked} onClose={() => !pending && setPicked(null)} labelledBy="redeem-confirm">
-       {picked && <div className="space-y-5"><p className="eyebrow">Request reward</p><h2 id="redeem-confirm" className="font-display text-2xl font-semibold">ขอแลก “{picked.name}”?</h2><p className="text-sm text-[var(--muted)]">แต้มจะถูกหักเมื่อพนักงานยืนยันการรับของเท่านั้น</p><p className="font-mono text-[var(--gold-2)]">{picked.points_cost} แต้ม · คงเหลือหลังยืนยัน {card.balance - picked.points_cost}</p>{error && <p role="alert" className="field-error">{error}</p>}<div className="flex gap-3"><button className="btn btn-ghost flex-1" onClick={() => { setPicked(null); setRequestId(null); }} disabled={pending}>กลับ</button><button className="btn btn-redeem flex-1" onClick={request} disabled={pending}>{pending ? "กำลังส่ง..." : "ยืนยันคำขอ"}</button></div></div>}
+       {picked && <div className="space-y-5"><p className="eyebrow">Request reward</p><h2 id="redeem-confirm" className="font-display text-2xl font-semibold">ขอแลก “{picked.name}”?</h2><p className="text-sm text-[var(--muted)]">แต้มจะถูกหักเมื่อพนักงานยืนยันการรับของเท่านั้น</p><p className="font-mono text-[var(--gold-2)]">{picked.points_cost} แต้ม · คงเหลือหลังยืนยัน {card.balance - picked.points_cost}</p>{error && <p role="alert" className="field-error">{error}</p>}<div className="flex gap-3"><button className="btn btn-ghost flex-1" onClick={() => { setPicked(null); }} disabled={pending}>กลับ</button><button className="btn btn-redeem flex-1" onClick={() => void request()} disabled={pending || hasPending}>{pending ? "กำลังส่ง..." : "ยืนยันคำขอ"}</button></div></div>}
     </Modal>
   </MemberShell>;
 }

@@ -1,0 +1,1307 @@
+@import "../../../../design-system/tokens.css";
+@import "../../../../design-system/components.css" layer(components);
+
+/* Prevent Design System v3 demo page bare tag rules from shifting non-landing routes (/staff, /owner). */
+@layer components {
+  :where(body:not(:has(.v3-landing))) :is(main, section, footer) {
+    max-width: unset;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+  }
+}
+
+/* ============================================================
+   JAGUAR SPK — Apple Wallet Pass (390px) & 3-Tier Landing
+   Single Source of Truth: design-system/tokens.css & components.css
+   Zero hardcoded colors — strictly token-driven.
+   ============================================================ */
+
+.v3-landing {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background:
+    radial-gradient(640px 360px at 50% -8%, var(--gold-soft), transparent 68%),
+    radial-gradient(560px 340px at 12% 42%, var(--neon-soft), transparent 72%),
+    var(--bg);
+  color: var(--text);
+}
+
+.v3-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.v3-topbar__inner {
+  width: min(100%, 920px);
+  min-height: 60px;
+  margin-inline: auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.v3-brand-lockup img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.v3-brand-lockup__copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v3-brand-lockup__copy strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-2);
+  line-height: 1.2;
+}
+
+.v3-brand-lockup__copy small {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.v3-top-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.v3-top-link:hover {
+  color: var(--text);
+  border-color: var(--gold-line);
+  background: var(--surface-2);
+}
+
+.v3-top-link:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+/* ---------- 3-Tier Landing Stack ---------- */
+.v3-stack {
+  width: min(100%, 430px);
+  margin-inline: auto;
+  padding: 18px 16px 56px;
+  display: grid;
+  gap: 20px;
+}
+
+.v3-layer {
+  margin: 0;
+  scroll-margin-top: 76px;
+}
+
+.v3-layer-head {
+  width: min(100%, 390px);
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-layer-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.v3-layer-sub {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* ============================================================
+   Apple Wallet Member Card — Exact 390px Spec
+   ============================================================ */
+.wallet-stage {
+  width: min(100%, 390px);
+  margin-inline: auto;
+  display: grid;
+  gap: 12px;
+}
+
+.wallet-club-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.wallet-club-tab {
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border-radius: calc(var(--r-lg) - 4px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.18s var(--ease);
+}
+
+.wallet-club-tab:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.wallet-club-tab:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wallet-club-tab[data-club="kratom"][data-active="true"] {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--gold-2);
+}
+
+.wallet-club-tab[data-club="cannabis"][data-active="true"] {
+  background: var(--neon-soft);
+  border-color: var(--neon-line);
+  color: var(--neon);
+}
+
+.wallet-club-tab__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+}
+
+.wallet-club-tab__icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.wallet-club-tab__text {
+  display: grid;
+  min-width: 0;
+}
+
+.wallet-club-tab__text strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.wallet-club-tab[data-active="true"] .wallet-club-tab__text strong {
+  color: currentColor;
+}
+
+.wallet-club-tab__text small {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Main 390px Apple Wallet Pass Frame */
+.wallet-pass {
+  --pass-accent: var(--gold-2);
+  --pass-solid: var(--gold);
+  --pass-soft: var(--gold-soft);
+  --pass-line: var(--gold-line);
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--pass-line);
+  background:
+    radial-gradient(320px 180px at 92% -6%, var(--pass-soft), transparent 70%),
+    linear-gradient(165deg, var(--surface-3) 0%, var(--surface-2) 38%, var(--surface) 74%, var(--bg) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--line),
+    0 24px 56px -24px var(--bg);
+  color: var(--text);
+  transition: border-color 0.25s var(--ease);
+}
+
+.wallet-pass[data-kind="cannabis"] {
+  --pass-accent: var(--neon);
+  --pass-solid: var(--neon);
+  --pass-soft: var(--neon-soft);
+  --pass-line: var(--neon-line);
+}
+
+/* Top metallic accent bar (Apple Wallet top edge) */
+.wallet-pass::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--pass-solid), var(--pass-accent), transparent);
+}
+
+.wallet-pass__inner {
+  padding: 16px 16px 14px;
+  display: grid;
+  gap: 14px;
+}
+
+/* Pass Header: Emblem + Pass Tag + Status Pill */
+.wallet-pass__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wallet-pass__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wallet-pass__emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--pass-line);
+  background: var(--bg);
+  padding: 3px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+}
+
+.wallet-pass__emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wallet-pass__titles {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wallet-pass__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pass-line);
+  background: var(--pass-soft);
+  color: var(--pass-accent);
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+}
+
+.wallet-pass__brand {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.wallet-pass__status.pill {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-color: var(--line);
+  background: var(--bg);
+  color: var(--text-2);
+}
+
+.wallet-pass__status.pill.ready {
+  border-color: var(--pass-line);
+  background: var(--pass-soft);
+  color: var(--pass-accent);
+  box-shadow: none;
+}
+
+/* Apple Wallet Primary Strip: Points & Member Info */
+.wallet-pass__strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 56%, var(--surface));
+}
+
+.wallet-pass__field {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wallet-pass__field--right {
+  text-align: right;
+  justify-items: end;
+}
+
+.wallet-pass__label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.wallet-pass__points-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.wallet-pass__points-value strong {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--pass-accent);
+}
+
+.wallet-pass__points-value span {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.wallet-pass__sub {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+.wallet-pass__member-code {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-pass__member-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pass-accent);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Design System v3 10-Slot Collecting Track inside 390px Wallet Card */
+.wallet-pass__track {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 40%, var(--surface));
+  display: grid;
+  gap: 8px;
+}
+
+.wallet-pass__track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-2);
+}
+
+.wallet-pass__track-top strong {
+  color: var(--pass-accent);
+  font-weight: 700;
+}
+
+.wallet-pass__slots-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wallet-pass__slots-grid .slot {
+  width: 100%;
+  height: 30px;
+  border-radius: var(--r-sm);
+}
+
+.wallet-pass__slots-grid .slot .n {
+  font-size: 0.6rem;
+}
+
+.wallet-pass__slots-grid .slot.done::after {
+  width: 13px;
+  height: 13px;
+}
+
+/* Apple Wallet Perforation Divider */
+.wallet-pass__divider {
+  position: relative;
+  height: 1px;
+  border-top: 1px dashed var(--line);
+  margin-inline: -16px;
+}
+
+.wallet-pass__divider::before,
+.wallet-pass__divider::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--pass-line);
+}
+
+.wallet-pass__divider::before {
+  left: -9px;
+}
+
+.wallet-pass__divider::after {
+  right: -9px;
+}
+
+/* Apple Wallet QR Pedestal (Authenticated) */
+.wallet-pass__qr-zone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+}
+
+.wallet-pass__qr-button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 16px 10px;
+  border-radius: 16px;
+  border: 2px solid var(--pass-line);
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  min-height: var(--tap);
+  transition: transform 0.18s var(--ease), border-color 0.2s var(--ease);
+}
+
+.wallet-pass__qr-button:hover {
+  transform: translateY(-2px);
+  border-color: var(--pass-accent);
+}
+
+.wallet-pass__qr-button:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
+}
+
+.wallet-pass__qr-caption {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--bg);
+  letter-spacing: 0.02em;
+}
+
+.wallet-pass__qr-hint {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.wallet-pass__qr-loading {
+  width: 156px;
+  height: 156px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+
+.wallet-pass__qr-error {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+/* Club-Separated Inline Auth inside 390px Wallet Pass (Signed-Out State) */
+.wallet-auth {
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--pass-line);
+  background: color-mix(in srgb, var(--bg) 68%, var(--surface));
+  display: grid;
+  gap: 10px;
+}
+
+.wallet-auth__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wallet-auth__club-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--pass-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wallet-auth__mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.wallet-auth__mode-btn {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border-radius: calc(var(--r-md) - 3px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.wallet-auth__mode-btn[aria-selected="true"] {
+  background: var(--pass-soft);
+  border-color: var(--pass-line);
+  color: var(--pass-accent);
+}
+
+.wallet-auth__mode-btn:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wallet-auth__methods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.wallet-auth__method-tab {
+  min-height: var(--tap);
+  padding: 4px 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.wallet-auth__method-tab[aria-selected="true"] {
+  background: var(--surface-3);
+  border-color: var(--pass-line);
+  color: var(--pass-accent);
+}
+
+.wallet-auth__method-tab:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wallet-auth__field {
+  display: grid;
+  gap: 5px;
+}
+
+.wallet-auth__field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.wallet-auth__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.wallet-auth__input::placeholder {
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.wallet-auth__input:focus {
+  outline: none;
+  border-color: var(--pass-line);
+  box-shadow: 0 0 0 3px var(--pass-soft);
+}
+
+.wallet-auth__input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.wallet-auth__submit.btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--r-md);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.wallet-pass[data-kind="kratom"] .wallet-auth__submit.btn {
+  background: linear-gradient(135deg, var(--gold-2), var(--gold));
+  color: var(--bg);
+  border-color: var(--gold-line);
+  box-shadow: none;
+}
+
+.wallet-pass[data-kind="cannabis"] .wallet-auth__submit.btn {
+  background: var(--neon);
+  color: var(--bg);
+  border-color: var(--neon-line);
+  box-shadow: none;
+}
+
+.wallet-auth__error {
+  font-size: 0.76rem;
+  color: var(--danger);
+  line-height: 1.4;
+}
+
+.wallet-auth__notice {
+  font-size: 0.72rem;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* Quick Actions Dock on the 390px Wallet Card (Spec: min-height var(--tap) = 44px+) */
+.wallet-pass__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.wallet-action-btn {
+  min-height: var(--tap);
+  padding: 8px 6px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease), transform 0.16s var(--ease);
+}
+
+.wallet-action-btn:hover {
+  border-color: var(--pass-line);
+  background: var(--surface-2);
+  color: var(--pass-accent);
+}
+
+.wallet-action-btn[data-active="true"],
+.wallet-action-btn[data-highlight="true"] {
+  border-color: var(--pass-line);
+  background: var(--pass-soft);
+  color: var(--pass-accent);
+}
+
+.wallet-action-btn:active {
+  transform: scale(0.98);
+}
+
+.wallet-action-btn:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.wallet-action-btn .ic {
+  width: 19px;
+  height: 19px;
+  color: var(--pass-accent);
+}
+
+.wallet-action-btn span {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wallet-pass__footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  font-size: 0.73rem;
+  color: var(--text-3);
+}
+
+.wallet-pass__open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--tap);
+  padding: 0 8px;
+  margin-right: -8px;
+  color: var(--pass-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wallet-pass__open-link:hover {
+  text-decoration: underline;
+}
+
+.wallet-pass__open-link:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* Expandable Wallet Sub-Panels (History & Idempotent Free Reward) */
+.wallet-drawer {
+  width: min(100%, 390px);
+  margin-inline: auto;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+}
+
+.wallet-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wallet-drawer__head h2,
+.wallet-drawer__head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wallet-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.wallet-drawer__item {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wallet-drawer__item-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wallet-drawer__item-copy strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wallet-drawer__item-copy small {
+  font-size: 0.72rem;
+  color: var(--text-3);
+}
+
+.wallet-drawer__delta {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--neon);
+  flex-shrink: 0;
+}
+
+.wallet-drawer__delta[data-negative="true"] {
+  color: var(--gold-2);
+}
+
+/* ============================================================
+   Layer 2: Compact Points & Promotion Check
+   ============================================================ */
+.v3-promo-card {
+  width: min(100%, 390px);
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--gold-line);
+  background:
+    radial-gradient(280px 140px at 96% 0%, var(--gold-soft), transparent 72%),
+    var(--surface);
+  display: grid;
+  gap: 12px;
+}
+
+.v3-promo-card__banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-promo-card__headline {
+  display: grid;
+  gap: 2px;
+}
+
+.v3-promo-card__headline h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.v3-promo-card__headline p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-2);
+}
+
+.v3-promo-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v3-promo-rule {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: grid;
+  gap: 3px;
+}
+
+.v3-promo-rule[data-club="kratom"] {
+  border-color: var(--gold-line);
+}
+
+.v3-promo-rule[data-club="cannabis"] {
+  border-color: var(--neon-line);
+}
+
+.v3-promo-rule__tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.v3-promo-rule[data-club="kratom"] .v3-promo-rule__tag {
+  color: var(--gold-2);
+}
+
+.v3-promo-rule[data-club="cannabis"] .v3-promo-rule__tag {
+  color: var(--neon);
+}
+
+.v3-promo-rule strong {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.v3-promo-rule small {
+  font-size: 0.7rem;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+/* ============================================================
+   Layer 3: Store Info, Map & Call (Bottom Layer)
+   ============================================================ */
+.v3-store-card {
+  width: min(100%, 390px);
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  gap: 12px;
+}
+
+.v3-store-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-store-card__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.v3-store-card__head p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.v3-store-hours {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--neon-line);
+  background: var(--neon-soft);
+  color: var(--neon);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.v3-store-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v3-store-actions .btn {
+  min-height: var(--tap);
+  padding: 0 12px;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.v3-store-line.btn {
+  grid-column: 1 / -1;
+  min-height: var(--tap);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.v3-store-map {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.v3-store-map iframe {
+  display: block;
+  width: 100%;
+  height: 176px;
+  border: 0;
+}
+
+.v3-store-footer {
+  width: min(100%, 390px);
+  margin: 4px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--text-3);
+}
+
+.v3-store-footer nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-store-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.v3-store-footer a:hover {
+  color: var(--gold-2);
+}
+
+/* Fullscreen QR Counter Scan Dialog */
+.v3-qr-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  color: var(--text);
+}
+
+.v3-qr-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+
+.v3-qr-dialog__sheet {
+  width: min(100%, 390px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 24px 16px;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+
+.v3-qr-dialog__card {
+  padding: 20px;
+  border-radius: 24px;
+  border: 1px solid var(--gold-line);
+  background: var(--surface);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.v3-qr-dialog__card[data-kind="cannabis"] {
+  border-color: var(--neon-line);
+}
+
+.v3-qr-dialog__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-qr-dialog__paper {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 359px) {
+  .v3-promo-rules,
+  .v3-store-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wallet-pass__strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wallet-pass__field--right {
+    text-align: left;
+    justify-items: start;
+  }
+}
+
+.v3-bottom-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: calc(var(--tap) + 22px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+.v3-bottom-nav a {
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.v3-bottom-nav a[aria-current="page"] { color: var(--gold); }
+@media (min-width: 768px) { .v3-bottom-nav { display: none; } }
+@media (max-width: 767px) { .v3-stack { padding-bottom: calc(var(--tap) + 40px); } }
+
+/* ---- Menu / cart ---- */
+.v3-menu { padding-bottom: calc(var(--tap) + 40px); }
+.v3-menu__grid { list-style: none; display: grid; gap: 10px; padding: 0; }
+.v3-menu__item { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.v3-menu__img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-sm); }
+.v3-menu__body { display: grid; gap: 2px; font-size: 13px; color: var(--text-2); }
+.v3-menu__body strong { color: var(--text); font-size: 15px; }
+.v3-menu__price { color: var(--gold-2); }
+.v3-menu__qty { display: flex; align-items: center; gap: 6px; }
+.v3-menu__qty button, .v3-menu__actions button, .v3-menu__actions a { min-width: var(--tap); min-height: var(--tap); padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--gold-line); border-radius: var(--r-sm); background: var(--gold-soft); color: var(--text); text-decoration: none; cursor: pointer; }
+.v3-menu__qty button:disabled { opacity: .4; cursor: not-allowed; }
+.v3-menu__qty output { min-width: 22px; text-align: center; }
+.v3-menu__cart { padding: 14px; border: 1px solid var(--neon-line); border-radius: var(--r-lg); background: var(--neon-soft); }
+.v3-menu__total { font-size: 18px; color: var(--gold-2); margin-block: 8px; }
+.v3-menu__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- Layer effects (2026 drop-in; decorative, motion-safe) ---- */
+.wallet-pass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("/brand/effects/webp/fx-gold-stardust-overlay.webp") center / cover no-repeat,
+    url("/brand/effects/webp/fx-card-shimmer-sheen.webp") center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: .35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wallet-pass::after { animation: wallet-sheen 7s var(--ease) infinite alternate; }
+  @keyframes wallet-sheen { from { opacity: .15; } to { opacity: .4; } }
+}

@@ -1,476 +1,549 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { api } from "./loyalty-api";
-import { BrandIcon, type BrandIconName } from "./brand-icon";
-import { SamutPrakanArt } from "./samut-prakan-art";
-import { LoginForm, RegisterForm } from "./auth-forms";
-import { BrandArtworkButton, BrandButton, BrandDeliveryLink } from "./brand-button";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  getGetCannabisMemberCardQueryKey,
+  getGetMemberCardQueryKey,
+  getListMemberActivityQueryKey,
+  useGetCannabisMemberCard,
+  useGetMemberCard,
+  useListMemberActivity,
+  type CannabisCard,
+} from "@workspace/api-client-react";
+import {
+  api,
+  errorText,
+  formulaLabels,
+  json,
+  type MemberCardData,
+  type RedemptionData,
+  type RewardData,
+  type Sale,
+} from "./loyalty-api";
+import { clearMemberCache, setSessionHint } from "./api-utils";
+import { V3Icon } from "./v3-icon";
+import { WalletMemberPass, type WalletClub, type WalletHistoryItem } from "./wallet-member-pass";
 
-const GOOGLE_MAPS_URL = "https://www.google.com/maps/place/Jaguar+spk+%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B8%81%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B2+%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%89%E0%B8%B1%E0%B8%99/@13.6100796,100.6008541,17z/data=!3m1!4b1!4m6!3m5!1s0x30e2a17b24c91b0f:0x2dd52ed6c8dbd489!8m2!3d13.6100796!4d100.6008541!16s%2Fg%2F11z_klv87h?hl=th&entry=ttu&g_ep=EgoyMDI2MTExNS4wIKXMDSoASAFQAw%3D%3D";
+const GOOGLE_MAPS_URL =
+  "https://www.google.com/maps/place/Jaguar+spk+%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B8%81%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B2+%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%89%E0%B8%B1%E0%B8%99/@13.6100796,100.6008541,17z/data=!3m1!4b1!4m6!3m5!1s0x30e2a17b24c91b0f:0x2dd52ed6c8dbd489!8m2!3d13.6100796!4d100.6008541!16s%2Fg%2F11z_klv87h?hl=th&entry=ttu&g_ep=EgoyMDI2MTExNS4wIKXMDSoASAFQAw%3D%3D";
 const GOOGLE_MAPS_EMBED_URL = "https://maps.google.com/maps?q=13.6100796,100.6008541&z=17&output=embed";
+const LINE_CONTACT_URL = "https://line.me/R/ti/p/@880beqva";
+const STORE_PHONE = "0996125914";
 
-const PRODUCT_VARIANTS = [
-  { variant: "gold", name: "สูตร JG01 · ฝาทอง", src: "/brand/product-kratom-gold.webp", alt: "ขวด JAGUAR SPK สูตร JG01 ฝาสีทอง" },
-  { variant: "blue", name: "สูตรฟ้า · ฝาน้ำเงิน", src: "/brand/product-kratom-blue.webp", alt: "ขวด JAGUAR SPK สูตรฟ้า ฝาสีน้ำเงิน" },
-  { variant: "red", name: "สูตรแดง · ฝาแดง", src: "/brand/product-kratom-red.webp", alt: "ขวด JAGUAR SPK สูตรแดง ฝาสีแดง" },
-] as const;
-type ProductFilter = "all" | (typeof PRODUCT_VARIANTS)[number]["variant"];
-const PRODUCT_FILTERS: { value: ProductFilter; label: string }[] = [
-  { value: "all", label: "ทุกรส" },
-  { value: "gold", label: "ฝาทอง" },
-  { value: "blue", label: "ฝาน้ำเงิน" },
-  { value: "red", label: "ฝาแดง" },
-];
+export function Welcome({
+  initialTab,
+  initialClub = "kratom",
+}: {
+  initialTab?: "login" | "register";
+  initialClub?: WalletClub;
+}) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [club, setClub] = useState<WalletClub>(initialClub);
+  const [visible, setVisible] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-const LANDING_TABS: { id: string; href: string; label: string; icon: BrandIconName }[] = [
-  { id: "top", href: "#top", label: "หน้าแรก", icon: "crown" },
-  { id: "products", href: "#products", label: "สินค้า", icon: "products" },
-  { id: "card", href: "/card", label: "บัตรสมาชิก", icon: "qr" },
-  { id: "contact", href: "#contact", label: "ติดต่อ", icon: "phone" },
-];
-const LANDING_SECTION_IDS = ["top", "products", "membership", "about", "contact"] as const;
-
-export function Welcome({ initialTab }: { initialTab?: "login" | "register" }) {
-  const [tab, setTab] = useState<"login" | "register">(initialTab ?? "login");
-  const [productFilter, setProductFilter] = useState<ProductFilter>("all");
-  const [mapPopupOpen, setMapPopupOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("top");
-  const mapTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (initialTab !== undefined || typeof IntersectionObserver === "undefined") return;
-    const tabFor: Record<string, string> = { top: "top", products: "products", membership: "products", about: "contact", contact: "contact" };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveSection(tabFor[visible.target.id] ?? "top");
-      },
-      { rootMargin: "-35% 0px -50% 0px", threshold: [0, 0.25, 0.5] },
-    );
-    LANDING_SECTION_IDS.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, [initialTab]);
+    setClub(initialClub);
+  }, [initialClub]);
+
   useEffect(() => {
-    const closeMapPopup = () => setMapPopupOpen(false);
-    window.addEventListener("jaguar:close-map-popup", closeMapPopup);
-    return () => window.removeEventListener("jaguar:close-map-popup", closeMapPopup);
+    const onVisibility = () => setVisible(document.visibilityState === "visible");
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
-  const closeMapPopup = useCallback(() => {
-    setMapPopupOpen(false);
-    mapTriggerRef.current?.focus();
-  }, []);
-  useEffect(() => {
-    if (!mapPopupOpen) return;
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMapPopup();
-    };
-    document.addEventListener("keydown", onEscape);
-    return () => document.removeEventListener("keydown", onEscape);
-  }, [mapPopupOpen, closeMapPopup]);
-  const session = useQuery<{ authenticated: boolean }>({ queryKey: ["/api/loyalty/session"], queryFn: () => api("/api/loyalty/session"), enabled: initialTab !== undefined, retry: false, refetchOnWindowFocus: false });
 
-  if (initialTab === undefined) {
+  const session = useQuery<{ authenticated: boolean }>({
+    queryKey: ["/api/loyalty/session"],
+    queryFn: () => api("/api/loyalty/session"),
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
+
+  const isSignedIn = Boolean(session.data?.authenticated);
+  const cardKey = getGetMemberCardQueryKey();
+  const cardQuery = useGetMemberCard({
+    query: {
+      queryKey: cardKey,
+      enabled: isSignedIn,
+      refetchInterval: isSignedIn && visible ? 4000 : false,
+      refetchIntervalInBackground: false,
+      refetchOnWindowFocus: true,
+      retry: false,
+    },
+  });
+
+  const cannabisKey = getGetCannabisMemberCardQueryKey();
+  const cannabisQuery = useGetCannabisMemberCard({
+    query: {
+      queryKey: cannabisKey,
+      enabled: isSignedIn && club === "cannabis",
+      refetchInterval: (q) => (q.state.data && visible ? 4000 : false),
+      refetchIntervalInBackground: false,
+      refetchOnWindowFocus: true,
+      retry: false,
+    },
+  });
+
+  const memberCode = cardQuery.data?.member_code ?? (cannabisQuery.data as CannabisCard | undefined)?.member_code;
+
+  const qrQuery = useQuery<{ qr: string }>({
+    queryKey: ["/api/loyalty/qr", memberCode],
+    queryFn: () => api("/api/loyalty/qr"),
+    enabled: isSignedIn && Boolean(memberCode),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  });
+
+  const salesQuery = useQuery<Sale[]>({
+    queryKey: ["/api/loyalty/sales"],
+    queryFn: () => api("/api/loyalty/sales"),
+    enabled: isSignedIn && club === "kratom",
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
+  const activityKey = getListMemberActivityQueryKey();
+  const activityQuery = useListMemberActivity({
+    query: {
+      queryKey: activityKey,
+      enabled: isSignedIn && club === "kratom",
+      refetchOnWindowFocus: false,
+      retry: false,
+    },
+  });
+
+  const rewardsQuery = useQuery<RewardData[]>({
+    queryKey: ["/api/loyalty/rewards"],
+    queryFn: () => api("/api/loyalty/rewards"),
+    enabled: isSignedIn && club === "kratom",
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
+  const redemptionsQuery = useQuery<RedemptionData[]>({
+    queryKey: ["/api/loyalty/redemptions"],
+    queryFn: () => api("/api/loyalty/redemptions"),
+    enabled: isSignedIn && club === "kratom",
+    refetchInterval: isSignedIn && visible ? 15000 : false,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
+  const kratomHistory = useMemo<WalletHistoryItem[]>(() => {
+    const purchaseItems = (salesQuery.data ?? []).map((sale) => ({
+      id: `sale-${sale.id}`,
+      createdAt: sale.created_at,
+      title: `${formulaLabels[sale.formula] || sale.formula} · ${sale.bottle_count} ขวด`,
+      detail: `฿${sale.amount_baht.toLocaleString("th-TH")}`,
+      delta: sale.points_awarded,
+    }));
+    const pointItems = (activityQuery.data ?? [])
+      .filter((ev) => !ev.reason.includes("ซื้อสินค้า"))
+      .map((ev) => ({
+        id: `act-${ev.id}`,
+        createdAt: ev.created_at,
+        title: ev.delta < 0 ? "แลกแต้ม" : "รับแต้ม",
+        detail: ev.reason,
+        delta: ev.delta,
+      }));
+    return [...purchaseItems, ...pointItems]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5);
+  }, [activityQuery.data, salesQuery.data]);
+
+  const cannabisCard = cannabisQuery.data as CannabisCard | undefined;
+  const cannabisHistory = useMemo<WalletHistoryItem[]>(() => {
+    return (cannabisCard?.recent_transactions ?? []).slice(0, 5).map((tx) => ({
+      id: `can-${tx.id}`,
+      createdAt: tx.created_at,
+      title: tx.reason,
+      detail: tx.grams_purchased > 0 ? `ซื้อ ${tx.grams_purchased} กรัม` : "รายการแต้มกัญชา",
+      delta: tx.delta,
+    }));
+  }, [cannabisCard?.recent_transactions]);
+
+  const handleSignOut = async () => {
+    setLoggingOut(true);
+    try {
+      await api("/api/loyalty/logout", json("POST"));
+      setSessionHint(false);
+      clearMemberCache(qc);
+      await qc.invalidateQueries({ queryKey: ["/api/loyalty/session"] });
+    } catch {
+      /* ignore transient logout error */
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const handleAuthenticated = (card: MemberCardData, authedClub: WalletClub) => {
+    setClub(authedClub);
+    qc.setQueryData(cardKey, card);
+    qc.setQueryData(["/api/loyalty/session"], { authenticated: true });
+    if (initialTab !== undefined) {
+      router.push(authedClub === "cannabis" ? "/card/cannabis" : "/card");
+    }
+  };
+
+  const activeBalance =
+    club === "cannabis"
+      ? (cannabisCard?.balance ?? cardQuery.data?.cannabis_balance ?? 0)
+      : (cardQuery.data?.balance ?? 0);
+
+  const activeRemainder =
+    club === "cannabis"
+      ? `เศษสะสม ${cannabisCard?.grams_remainder ?? cardQuery.data?.cannabis_remainder_grams ?? 0} g / 100 g ทบต่อ`
+      : `เศษสะสม ฿${cardQuery.data?.kratom_remainder_baht ?? 0} / 100 ทบต่อ`;
+
+  const cannabisError =
+    club === "cannabis" && cannabisQuery.isError && (cannabisQuery.error as { status?: number })?.status !== 401
+      ? errorText(cannabisQuery.error)
+      : undefined;
+
+  const kratomError =
+    club === "kratom" && cardQuery.isError && (cardQuery.error as { status?: number })?.status !== 401
+      ? errorText(cardQuery.error)
+      : undefined;
+
+  /* Dedicated /login or /register entry preserving existing auth test contracts */
+  if (initialTab !== undefined) {
     return (
-      <>
-      <main className="jaguar-home jaguar-home--landing customer-art-root min-h-[100dvh]">
-        <SamutPrakanArt />
-        <header className="jh-header">
-          <div className="jh-header__inner">
-            <Link href="/" className="jh-brand" aria-label="JAGUAR SPK หน้าแรก">
-              <Image src="/brand/jaguar-spk-emblem-crisp.webp" alt="โลโก้ JAGUAR SPK" width={512} height={512} priority sizes="52px" />
-              <span><strong>JAGUAR SPK</strong><small>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</small></span>
+      <div className="v3-landing">
+        <header className="v3-topbar">
+          <div className="v3-topbar__inner">
+            <Link href="/" className="v3-brand-lockup" aria-label="JAGUAR SPK หน้าแรก">
+              <Image
+                src="/brand/jaguar-spk-emblem-crisp.webp"
+                alt="โลโก้ JAGUAR SPK"
+                width={76}
+                height={76}
+                priority
+                sizes="38px"
+              />
+              <span className="v3-brand-lockup__copy">
+                <strong>JAGUAR SPK</strong>
+                <small>บุญศิริ ซอย 6 · สมุทรปราการ</small>
+              </span>
             </Link>
-            <nav className="jh-nav" aria-label="เมนูหลัก">
-              <a href="#products">สินค้า</a>
-              <a href="#membership">สมาชิก</a>
-              <a href="#about">รู้จักร้าน</a>
-              <Link href="/brand">รู้จัก JAGUAR SPK</Link>
-              <a href="#contact">ติดต่อ</a>
+            <nav className="v3-topbar__actions" aria-label="เมนูพนักงาน">
+              <Link href="/staff" className="v3-top-link" data-testid="link-staff">
+                พนักงาน
+              </Link>
+              <Link href="/owner" className="v3-top-link" data-testid="link-owner">
+                เจ้าของร้าน
+              </Link>
             </nav>
-            <div className="jh-access">
-              <Link href="/admin?desk=staff" data-testid="link-staff"><BrandIcon name="staffAccess" size={15} tone="emerald" />พนักงาน</Link>
-              <Link href="/admin" data-testid="link-owner"><BrandIcon name="dashboard" size={15} tone="gold" />เจ้าของร้าน</Link>
-            </div>
           </div>
         </header>
-        <div className="jh-shell">
-          <section className="jh-hero" id="top" aria-labelledby="landing-title">
-            <div className="jh-hero__copy">
-              <p className="jh-kicker">ร้านประจำย่าน · สมุทรปราการ · เปิด 24 ชม.</p>
-              <h1 id="landing-title" className="sr-only">JAGUAR SPK</h1>
-              <p className="jh-hero__intro">เปิดบัตรสมาชิกเพื่อดูแต้มและ QR ส่วนตัว หรือสมัครใหม่ได้ในไม่กี่วินาที</p>
-              <div className="jh-clubs jh-clubs--hero" role="group" aria-label="บัตรสมาชิก Jaguar">
-                <Link href="/card" className="jh-club" data-club="kratom" data-testid="link-hero-kratom-card">
-                  <span className="jh-club__badge-icon">
-                    <Image src="/brand/icon-card-kratom-2026.webp" alt="" width={36} height={36} sizes="36px" />
-                  </span>
-                  <span>
-                    <em className="jh-club__eyebrow">KRATOM PASS · CROWN GOLD</em>
-                    <strong>บัตรสมาชิกกระท่อม</strong>
-                    <small>ดูแต้มสะสมและ QR ส่วนตัว</small>
-                  </span>
-                  <span className="jh-club__arrow" aria-hidden="true">↗</span>
-                </Link>
-                <Link href="/card/cannabis" className="jh-club" data-club="cannabis" data-testid="link-hero-cannabis-card">
-                  <span className="jh-club__badge-icon">
-                    <Image src="/brand/icon-card-cannabis-2026.webp" alt="" width={36} height={36} sizes="36px" />
-                  </span>
-                  <span>
-                    <em className="jh-club__eyebrow">CANNABIS PASS · JAGUAR GREEN</em>
-                    <strong>บัตรสมาชิกกัญชา</strong>
-                    <small>บัตรแยกเฉพาะหมวด · ตรวจแต้มของคุณ</small>
-                  </span>
-                  <span className="jh-club__arrow" aria-hidden="true">↗</span>
-                </Link>
-              </div>
-              <p className="jh-hero__promo"><span>PROMO</span>สะสม 10 แต้ม รับฟรี 1 รายการ</p>
-              <div className="jh-hero__actions">
-                <BrandArtworkButton href="/login?mode=register" src="/ui/artwork/signup-card.webp" label="สมัครบัตรสมาชิก" testId="link-open-wallet" />
-                <BrandArtworkButton href="/login" src="/ui/artwork/sign-in.webp" label="เข้าสู่ระบบสมาชิก" testId="link-member-login" />
-              </div>
-              <a className="jh-hero__location" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">
-                <BrandIcon name="location" size={17} tone="emerald" />97/56 ซอยบุญศิริ 6 · เปิดแผนที่ร้าน
-              </a>
+
+        <main className="v3-stack">
+          <section className="v3-layer" aria-labelledby="auth-wallet-heading">
+            <div className="v3-layer-head">
+              <span className="v3-layer-kicker">MEMBER WALLET ACCESS</span>
+              <span className="v3-layer-sub">แยกหมวดบัตรชัดเจน</span>
             </div>
-            <div className="jh-hero__visual">
-              <Image
-                src="/brand/mascot-kratom-host.webp"
-                alt="มาสคอต JAGUAR SPK ถือขวดเครื่องดื่ม"
-                width={720}
-                height={720}
-                priority
-                sizes="(max-width: 720px) 60vw, 440px"
-              />
-              <span className="jh-hero__image-label">JAGUAR SPK · Official Mascot</span>
-            </div>
-          </section>
-          <section className="jh-section" id="products" aria-labelledby="landing-products-title">
-            <div className="jh-section__header-row">
-              <div className="jh-section__heading">
-                <p className="jh-kicker">ภาพตัวอย่างสินค้า</p>
-                <h2 id="landing-products-title">เครื่องดื่ม JAGUAR SPK</h2>
-                <p>ภาพเป็นตัวอย่างสินค้า · สอบถามรายการและสต็อกหน้าร้านก่อนซื้อ</p>
-              </div>
-              <div className="jh-product-filters" role="group" aria-label="กรองรสเครื่องดื่ม">
-                {PRODUCT_FILTERS.map((filter) => (
-                  <button
-                    type="button"
-                    key={filter.value}
-                    className="jh-product-filter"
-                    aria-pressed={productFilter === filter.value}
-                    data-testid={`product-filter-${filter.value}`}
-                    onClick={() => setProductFilter(filter.value)}
+            <h1 id="auth-wallet-heading" className="sr-only">
+              เข้าสู่บัตรสมาชิก JAGUAR SPK
+            </h1>
+
+            {isSignedIn && (
+              <div className="v3-promo-card mb-3" data-testid="panel-session">
+                <div className="v3-promo-card__banner">
+                  <div className="v3-promo-card__headline">
+                    <h2>เข้าสู่ระบบแล้ว</h2>
+                    <p>เลือกเปิดหน้าบัตรเต็มของหมวดที่ต้องการได้ทันที</p>
+                  </div>
+                  <Link
+                    href={club === "cannabis" ? "/card/cannabis" : "/card"}
+                    className="btn btn-secondary"
+                    data-testid="link-open-card"
                   >
-                    {filter.label}
-                  </button>
-                ))}
+                    เปิดบัตรสมาชิก
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <WalletMemberPass
+              club={club}
+              switchMode="state"
+              onClubChange={setClub}
+              signedIn={isSignedIn}
+              authLoading={session.isLoading}
+              initialAuthTab={initialTab}
+              onAuthenticated={handleAuthenticated}
+              memberCode={memberCode}
+              memberLabel={cardQuery.data?.nickname || cardQuery.data?.display_name || cannabisCard?.display_name}
+              phoneMasked={cardQuery.data?.phone_masked ?? cannabisCard?.phone_masked}
+              balance={activeBalance}
+              remainderLabel={activeRemainder}
+              clubError={club === "cannabis" ? cannabisError : kratomError}
+              onRetryClub={() => {
+                if (club === "cannabis") void cannabisQuery.refetch();
+                else void cardQuery.refetch();
+              }}
+              retryingClub={club === "cannabis" ? cannabisQuery.isFetching : cardQuery.isFetching}
+              qr={{
+                value: qrQuery.data?.qr,
+                loading: qrQuery.isLoading,
+                error: qrQuery.isError ? errorText(qrQuery.error) : undefined,
+                retry: () => void qrQuery.refetch(),
+                retrying: qrQuery.isFetching,
+              }}
+              historyItems={club === "cannabis" ? cannabisHistory : kratomHistory}
+              historyLoading={club === "cannabis" ? cannabisQuery.isLoading : salesQuery.isLoading || activityQuery.isLoading}
+              rewards={rewardsQuery.data ?? []}
+              rewardsLoading={rewardsQuery.isLoading}
+              redemptions={redemptionsQuery.data ?? []}
+              redemptionsLoading={redemptionsQuery.isLoading}
+              fullCardHref={club === "cannabis" ? "/card/cannabis" : "/card"}
+            />
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  /* ============================================================
+     3-Tier Storefront Landing Page (/)
+     Layer 1: 390px Apple Wallet Card + QR + Quick Actions (Top)
+     Layer 2: Compact Points & Promotion Check (Middle)
+     Layer 3: Store Info, Map & Direct Call (Bottom)
+     ============================================================ */
+  return (
+    <div className="v3-landing">
+      <header className="v3-topbar">
+        <div className="v3-topbar__inner">
+          <Link href="/" className="v3-brand-lockup" aria-label="JAGUAR SPK หน้าแรก">
+            <Image
+              src="/brand/jaguar-spk-emblem-crisp.webp"
+              alt="โลโก้ JAGUAR SPK"
+              width={76}
+              height={76}
+              priority
+              sizes="38px"
+            />
+            <span className="v3-brand-lockup__copy">
+              <strong>JAGUAR SPK</strong>
+              <small>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</small>
+            </span>
+          </Link>
+          <div className="v3-topbar__actions">
+            {isSignedIn ? (
+              <button
+                type="button"
+                className="v3-top-link"
+                disabled={loggingOut}
+                data-testid="button-logout"
+                onClick={() => void handleSignOut()}
+              >
+                <V3Icon name="log_out" size={16} />
+                <span>ออก</span>
+              </button>
+            ) : null}
+            <Link href="/admin?desk=staff" className="v3-top-link" data-testid="link-staff">
+              พนักงาน
+            </Link>
+            <Link href="/admin" className="v3-top-link" data-testid="link-owner">
+              เจ้าของร้าน
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="v3-stack">
+        {/* LAYER 1: 390px Wallet Member Card + QR + Quick Actions */}
+        <section
+          id="wallet-layer"
+          className="v3-layer"
+          aria-labelledby="landing-title"
+          data-testid="landing-layer-card"
+        >
+          <div className="v3-layer-head">
+            <span className="v3-layer-kicker">01 · MEMBER WALLET PASS</span>
+            <span className="v3-layer-sub">เปิด 24 ชั่วโมง</span>
+          </div>
+          <h1 id="landing-title" className="sr-only">
+            JAGUAR SPK — บัตรสมาชิกดิจิทัล ซอยบุญศิริ 6 สมุทรปราการ
+          </h1>
+
+          <WalletMemberPass
+            club={club}
+            switchMode="state"
+            onClubChange={setClub}
+            signedIn={isSignedIn}
+            authLoading={session.isLoading}
+            onAuthenticated={handleAuthenticated}
+            memberCode={memberCode}
+            memberLabel={cardQuery.data?.nickname || cardQuery.data?.display_name || cannabisCard?.display_name}
+            phoneMasked={cardQuery.data?.phone_masked ?? cannabisCard?.phone_masked}
+            balance={activeBalance}
+            remainderLabel={activeRemainder}
+            clubError={club === "cannabis" ? cannabisError : kratomError}
+            onRetryClub={() => {
+              if (club === "cannabis") void cannabisQuery.refetch();
+              else void cardQuery.refetch();
+            }}
+            retryingClub={club === "cannabis" ? cannabisQuery.isFetching : cardQuery.isFetching}
+            qr={{
+              value: qrQuery.data?.qr,
+              loading: qrQuery.isLoading,
+              error: qrQuery.isError ? errorText(qrQuery.error) : undefined,
+              retry: () => void qrQuery.refetch(),
+              retrying: qrQuery.isFetching,
+            }}
+            historyItems={club === "cannabis" ? cannabisHistory : kratomHistory}
+            historyLoading={club === "cannabis" ? cannabisQuery.isLoading : salesQuery.isLoading || activityQuery.isLoading}
+            rewards={rewardsQuery.data ?? []}
+            rewardsLoading={rewardsQuery.isLoading}
+            redemptions={redemptionsQuery.data ?? []}
+            redemptionsLoading={redemptionsQuery.isLoading}
+            fullCardHref={club === "cannabis" ? "/card/cannabis" : "/card"}
+          />
+        </section>
+
+        {/* LAYER 2: Compact Points & Promotion Check */}
+        <section
+          id="compact-promo-check"
+          className="v3-layer"
+          aria-labelledby="promo-check-title"
+          data-testid="landing-layer-promo"
+        >
+          <div className="v3-layer-head">
+            <span className="v3-layer-kicker">02 · POINTS &amp; PROMO</span>
+            <span className="v3-layer-sub">กติกาสะสมแยกหมวด</span>
+          </div>
+
+          <div className="v3-promo-card">
+            <div className="v3-promo-card__banner">
+              <div className="v3-promo-card__headline">
+                <h2 id="promo-check-title">สะสม 10 แต้ม รับฟรี 1 รายการ</h2>
+                <p>แต้มคำนวณฝั่งเซิร์ฟเวอร์ · หักแต้มเมื่อพนักงานยืนยันรับของเท่านั้น</p>
+              </div>
+              <span className="pill ready">10 PT</span>
+            </div>
+
+            <div className="v3-promo-rules">
+              <div className="v3-promo-rule" data-club="kratom">
+                <span className="v3-promo-rule__tag">KRATOM · CROWN GOLD</span>
+                <strong>
+                  {isSignedIn && cardQuery.data
+                    ? `${cardQuery.data.balance}/10 แต้ม`
+                    : "ครบ ฿100 = 1 แต้ม"}
+                </strong>
+                <small>
+                  {isSignedIn && cardQuery.data
+                    ? `เศษสะสม ฿${cardQuery.data.kratom_remainder_baht}/100 ทบต่อ`
+                    : "ทบเศษยอดซื้อต่อเนื่องทุกบิล"}
+                </small>
+              </div>
+
+              <div className="v3-promo-rule" data-club="cannabis">
+                <span className="v3-promo-rule__tag">CANNABIS · JAGUAR GREEN</span>
+                <strong>
+                  {isSignedIn && (cannabisCard || cardQuery.data?.cannabis_balance !== null)
+                    ? `${cannabisCard?.balance ?? cardQuery.data?.cannabis_balance ?? 0}/10 แต้ม`
+                    : "ครบ 100 g = 1 แต้ม"}
+                </strong>
+                <small>
+                  {isSignedIn && cardQuery.data
+                    ? `เศษสะสม ${cannabisCard?.grams_remainder ?? cardQuery.data.cannabis_remainder_grams}/100 g`
+                    : "แยกยอดแต้มไม่ปะปนกับกระท่อม"}
+                </small>
               </div>
             </div>
-            <div className="jh-products jh-products--variants" aria-live="polite">
-              {PRODUCT_VARIANTS.filter((product) => productFilter === "all" || product.variant === productFilter).map((product) => (
-                <article className="jh-product" key={product.variant} data-variant={product.variant} data-testid={`product-${product.variant}`}>
-                  <div className="jh-product__image">
-                    <Image
-                      src={product.src}
-                      alt={product.alt}
-                      width={768}
-                      height={768}
-                      loading="lazy"
-                      sizes="(max-width: 520px) 46vw, 360px"
-                    />
-                  </div>
-                  <div className="jh-product__caption">
-                    <strong>{product.name}</strong>
-                    <span>ภาพตัวอย่าง · เช็กสต็อกก่อนซื้อ</span>
-                    <div className="jh-product__price"><span>ราคา</span><strong>฿50 <small>/ ขวด</small></strong></div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="jh-section jh-membership" id="membership" aria-labelledby="jh-membership-title">
-            <div className="jh-section__heading">
-              <p className="jh-kicker">JAGUAR MEMBER</p>
-              <h2 id="jh-membership-title">สมาชิก ใช้ง่ายทุกครั้งที่แวะ</h2>
-              <p>เริ่มต้นจากมือถือ แล้วแสดงบัตรสมาชิกดิจิทัลที่เคาน์เตอร์</p>
-            </div>
-            <div className="jh-benefits">
-              <article>
-                <div className="jh-benefit__meta"><BrandIcon name="members" size={19} tone="emerald" /><span className="jh-benefit__number">01</span></div>
-                <h3>สมัครสมาชิก</h3><p>สร้างบัตรสมาชิกจากหน้าเว็บในไม่กี่วินาที</p>
-              </article>
-              <article>
-                <div className="jh-benefit__meta"><BrandIcon name="qr" size={19} tone="emerald" /><span className="jh-benefit__number">02</span></div>
-                <h3>แสดงบัตรที่ร้าน</h3><p>เปิดบัตรบนมือถือให้พนักงานสแกน QR</p>
-              </article>
-              <article>
-                <div className="jh-benefit__meta"><BrandIcon name="points" size={19} tone="emerald" /><span className="jh-benefit__number">03</span></div>
-                <h3>สะสมแต้ม</h3><p>ตรวจสอบแต้มสะสมแบบเรียลไทม์บนบัตร</p>
-              </article>
-              <article>
-                <div className="jh-benefit__meta"><BrandIcon name="phone" size={19} tone="emerald" /><span className="jh-benefit__number">04</span></div>
-                <h3>สอบถามสิทธิ์</h3><p>สอบถามเงื่อนไขกับพนักงานหรือโทรหาร้าน</p>
-              </article>
-            </div>
-            <div className="jh-membership__promo" role="note">
-              <span className="jh-membership__promo-tag">PROMO</span>
-              <p>
-                โปรโมชันที่ร้านยืนยัน: <strong>สะสม 10 แต้ม รับฟรี 1 รายการ</strong> · สอบถามสินค้าที่ร่วมรายการและเงื่อนไขที่หน้าร้าน
-              </p>
-            </div>
-            <div className="jh-membership__links">
-              <Link href="/login?mode=register" className="jh-membership__primary-link">สมัครสมาชิก <span aria-hidden="true">↗</span></Link>
-              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">ดูข้อมูลร้านและรีวิวบน Google Maps <span aria-hidden="true">↗</span></a>
-            </div>
-          </section>
+        {/* LAYER 3: Store Info, Map & Direct Call (Lowest Layer) */}
+        <section
+          id="store-contact"
+          className="v3-layer"
+          aria-labelledby="store-info-title"
+          data-testid="landing-layer-store"
+        >
+          <div className="v3-layer-head">
+            <span className="v3-layer-kicker">03 · STORE &amp; LOCATION</span>
+            <span className="v3-layer-sub">สมุทรปราการ</span>
+          </div>
 
-          <section className="jh-about" id="about" aria-labelledby="jh-about-title">
-            <div className="jh-about__brand">
-              <Image src="/brand/jaguar-spk-emblem-crisp.webp" alt="" width={512} height={512} loading="lazy" sizes="(max-width: 600px) 88px, 112px" />
+          <div className="v3-store-card">
+            <div className="v3-store-card__head">
+              <div>
+                <h2 id="store-info-title">JAGUAR SPK · ซอยบุญศิริ 6</h2>
+                <p>97/56 ซอยบุญศิริ 6 สมุทรปราการ · สอบถามสินค้าและพื้นที่จัดส่งก่อนสั่ง</p>
+              </div>
+              <span className="v3-store-hours">24 HRS</span>
             </div>
-            <div>
-              <p className="jh-kicker">ร้านชุมชน · สมุทรปราการ</p>
-              <h2 id="jh-about-title">แวะมาพบกันที่ร้าน</h2>
-              <p>JAGUAR SPK อยู่ที่ 97/56 ซอยบุญศิริ 6 เปิด 24 ชั่วโมง พร้อมบัตรสมาชิกดิจิทัลสำหรับลูกค้า</p>
-              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="jh-text-link">
-                <BrandIcon name="location" size={17} tone="emerald" />ดูตำแหน่งและข้อมูลร้านบน Google Maps
+
+            <div className="v3-store-actions">
+              <a
+                href={`tel:${STORE_PHONE}`}
+                className="btn btn-secondary"
+                data-testid="link-store-call"
+              >
+                <V3Icon name="phone" size={17} />
+                <span>โทร 099-612-5914</span>
+              </a>
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost"
+                data-testid="link-home-map"
+              >
+                <V3Icon name="map_pin" size={17} />
+                <span>เปิดแผนที่</span>
+              </a>
+              <a
+                href={LINE_CONTACT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary v3-store-line"
+                data-testid="link-delivery-contact"
+              >
+                <V3Icon name="sparkles" size={17} />
+                <span>ติดต่อ / สอบถามส่งด่วนทาง LINE</span>
               </a>
             </div>
-            <figure className="jh-shop-map">
+
+            <div className="v3-store-map">
               <iframe
                 src={GOOGLE_MAPS_EMBED_URL}
-                title="แผนที่ตำแหน่งร้าน JAGUAR SPK 97/56 ซอยบุญศิริ 6 สมุทรปราการ"
+                title="แผนที่ร้าน JAGUAR SPK 97/56 ซอยบุญศิริ 6 สมุทรปราการ"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
-              <figcaption><span>JAGUAR SPK</span><span>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</span></figcaption>
-            </figure>
-          </section>
-
-          <section className="jh-contact" id="contact" aria-labelledby="jh-contact-title">
-            <div>
-              <p className="jh-kicker">ติดต่อร้าน</p>
-              <h2 id="jh-contact-title">มีคำถามเรื่องสินค้า หรือสมาชิก?</h2>
-              <p>เปิด 24 ชั่วโมง · พื้นที่จัดส่งและเงื่อนไขต้องโทรยืนยันกับร้านก่อนสั่ง</p>
-              <p>
-                โทรศัพท์:{" "}
-                <a href="tel:0996125914" className="jh-text-link">
-                  0996125914
-                </a>
-              </p>
             </div>
-            <div className="jh-contact__actions">
-              <BrandDeliveryLink />
-              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="jh-map-link">
-                <BrandIcon name="location" size={18} tone="emerald" />แผนที่ร้าน
-              </a>
-            </div>
-          </section>
-
-          <footer className="jh-footer">
-            <Link href="/" className="jh-footer__brand">JAGUAR SPK</Link>
-            <span>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</span>
-            <div><Link href="/staff">พนักงาน</Link><Link href="/owner">เจ้าของร้าน</Link></div>
-          </footer>
-        </div>
-      </main>
-        <div className={`landing-map-float${mapPopupOpen ? " landing-map-float--open" : ""}`}>
-          <section
-            id="landing-map-popup"
-            className="landing-map-popup"
-            aria-label="ตำแหน่งร้าน JAGUAR SPK"
-            aria-hidden={!mapPopupOpen}
-          >
-            <button
-              type="button"
-              className="landing-map-popup__close"
-              aria-label="ปิดรายละเอียดแผนที่"
-              tabIndex={mapPopupOpen ? 0 : -1}
-              onClick={closeMapPopup}
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-            <div className="landing-map-popup__brand">
-              <span className="landing-map-popup__mark"><BrandIcon name="location" size={20} tone="emerald" /></span>
-              <span>
-                <strong>JAGUAR SPK</strong>
-                <small>ร้านกระท่อม · กัญชา · น้ำท่อม</small>
-              </span>
-            </div>
-            <p>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</p>
-            <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" tabIndex={mapPopupOpen ? 0 : -1} data-testid="link-home-map">
-              เปิด Google Maps <span aria-hidden="true">↗</span>
-            </a>
-          </section>
-          <button
-            type="button"
-            ref={mapTriggerRef}
-            className="landing-map-float__trigger"
-            aria-expanded={mapPopupOpen}
-            aria-controls="landing-map-popup"
-            aria-label={mapPopupOpen ? "ปิดแผนที่ร้าน" : "เปิดแผนที่ร้าน"}
-            data-testid="button-map-popup"
-            onClick={() => setMapPopupOpen((open) => !open)}
-          >
-            <BrandIcon name="location" size={20} tone="emerald" />
-            <span>แผนที่ร้าน</span>
-          </button>
-        </div>
-        <nav className="jh-tabbar" aria-label="เมนูลัด">
-          <div className="jh-tabbar__track">
-            {LANDING_TABS.map((item) =>
-              item.href.startsWith("#") ? (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="jh-tabbar__item"
-                  aria-current={activeSection === item.id ? "location" : undefined}
-                  data-testid={`tabbar-${item.id}`}
-                >
-                  <BrandIcon name={item.icon} size={20} tone={activeSection === item.id ? "gold" : "neutral"} />
-                  <span>{item.label}</span>
-                </a>
-              ) : (
-                <Link key={item.id} href={item.href} className="jh-tabbar__item jh-tabbar__item--card" data-testid={`tabbar-${item.id}`}>
-                  <span className="jh-tabbar__card-icon"><BrandIcon name={item.icon} size={22} tone="neutral" /></span>
-                  <span>{item.label}</span>
-                </Link>
-              ),
-            )}
-            <button
-              type="button"
-              className="jh-tabbar__item"
-              aria-expanded={mapPopupOpen}
-              aria-controls="landing-map-popup"
-              data-testid="tabbar-map"
-              onClick={() => setMapPopupOpen((open) => !open)}
-            >
-              <BrandIcon name="location" size={20} tone={mapPopupOpen ? "gold" : "neutral"} />
-              <span>แผนที่</span>
-            </button>
           </div>
-        </nav>
-      </>
-    );
-  }
 
-  return (
-    <div className={`customer-art-root jaguar-auth-page ${initialTab === "login" ? "jaguar-auth-page--login" : "jaguar-auth-page--register"}`}>
-      <SamutPrakanArt />
-      <div className="jaguar-auth-shell">
-        <header className="jaguar-auth-topbar">
-          <Link href="/" className="jaguar-auth-brand" aria-label="JAGUAR SPK หน้าแรก">
-            <Image
-              src="/brand/jaguar-spk-wordmark.webp"
-              alt="JAGUAR SPK"
-              width={480}
-              height={214}
-              priority
-              sizes="(max-width: 560px) 148px, 190px"
-            />
-          </Link>
-          <div className="jaguar-auth-topbar__right">
-            <span className="jaguar-auth-location"><BrandIcon name="location" size={15} tone="emerald" />97/56 ซอยบุญศิริ 6 · สมุทรปราการ</span>
-            <nav className="jaguar-auth-staff" aria-label="เมนูพนักงาน">
-              <Link href="/staff" data-testid="link-staff">พนักงาน</Link>
-              <Link href="/owner" data-testid="link-owner">เจ้าของร้าน</Link>
+          <footer className="v3-store-footer">
+            <span>JAGUAR SPK · บุญศิริ ซอย 6</span>
+            <nav aria-label="ลิงก์เพิ่มเติม">
+              <Link href="/brand">รู้จักแบรนด์</Link>
+              <Link href="/staff">พนักงาน</Link>
+              <Link href="/owner">เจ้าของร้าน</Link>
             </nav>
-          </div>
-        </header>
-
-        <main className="jaguar-auth-main">
-          <section className="jaguar-auth-story" aria-labelledby="auth-story-title">
-            <div className="jaguar-auth-story__copy">
-              <p className="jaguar-auth-kicker">JAGUAR SPK · MEMBER CLUB</p>
-              <h1 id="auth-story-title">สมาชิกใกล้ตัว<br /><span>รางวัลใกล้คุณ</span></h1>
-              <p className="jaguar-auth-story__intro">บัตรสมาชิกดิจิทัล ใช้ได้ทุกครั้งที่แวะมา</p>
-            </div>
-            <div className="jaguar-auth-story__lower">
-              <ol className="jaguar-auth-steps" aria-label="วิธีใช้บัตรสมาชิก">
-                {[["01", "เปิดบัตร"], ["02", "สะสมแต้ม"], ["03", "แลกรางวัล"]].map(([number, label]) => (
-                  <li key={number}>
-                    <span>{number}</span>
-                    <strong>{label}</strong>
-                  </li>
-                ))}
-              </ol>
-              <figure className="jaguar-auth-product">
-                <Image
-                  src="/brand/mascot-welcome.webp"
-                  alt="มาสคอต JAGUAR SPK โบกมือทักทาย"
-                  width={720}
-                  height={720}
-                  loading="lazy"
-                  sizes="(min-width: 901px) 230px, 1px"
-                />
-                <figcaption>JAGUAR SPK · MEMBER CLUB</figcaption>
-              </figure>
-            </div>
-          </section>
-
-          <section className="jaguar-auth-access" aria-labelledby="auth-access-title">
-            <div className="jaguar-auth-access__heading">
-              <p className="jaguar-auth-kicker">{tab === "login" ? "MEMBER ACCESS" : "JOIN THE CLUB"}</p>
-              <h2 id="auth-access-title">{tab === "login" ? "เข้าสู่บัตรสมาชิก" : "สมัครสมาชิก"}</h2>
-              <p>{tab === "login" ? "เลือกวิธีเข้าใช้ที่สะดวก" : "กรอกข้อมูลเพื่อเปิดบัตรใหม่"}</p>
-            </div>
-
-            {session.isSuccess && session.data?.authenticated ? (
-              <div className="panel auth-panel jaguar-auth-panel jaguar-auth-session" data-testid="panel-session">
-                <BrandIcon name="members" size={24} tone="emerald" />
-                <h2>เข้าสู่ระบบแล้ว</h2>
-                <BrandButton href="/card" asset="btn-jaguar" label="เปิดบัตรสมาชิก" testId="link-open-card" />
-              </div>
-            ) : (
-              <>
-                <div
-                  role="tablist"
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-                    event.preventDefault();
-                    const next = tab === "login" ? "register" : "login";
-                    setTab(next);
-                    document.getElementById(`tab-${next}`)?.focus();
-                  }}
-                  aria-label="เลือกการเข้าใช้"
-                  className="pill-switch jaguar-auth-tabs"
-                >
-                  <button type="button" role="tab" id="tab-login" aria-selected={tab === "login"} tabIndex={tab === "login" ? 0 : -1} aria-controls="panel-auth" className="tab" onClick={() => setTab("login")} data-testid="tab-login">
-                    <span><BrandIcon name="staffAccess" size={16} tone={tab === "login" ? "emerald" : "neutral"} />เข้าใช้</span>
-                  </button>
-                  <button type="button" role="tab" id="tab-register" aria-selected={tab === "register"} tabIndex={tab === "register" ? 0 : -1} aria-controls="panel-auth" className="tab" onClick={() => setTab("register")} data-testid="tab-register">
-                    <span><BrandIcon name="members" size={16} tone={tab === "register" ? "gold" : "neutral"} />สมัคร</span>
-                  </button>
-                </div>
-                <div id="panel-auth" role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel auth-panel auth-form-panel jaguar-auth-panel">
-                  {tab === "login" ? <LoginForm /> : <RegisterForm />}
-                </div>
-                {session.isError && (session.error as { status?: number })?.status !== 401 && (
-                  <p className="jaguar-auth-server-status" role="status">เซิร์ฟเวอร์ไม่ตอบสนองชั่วคราว คุณยังลองเข้าสู่ระบบได้</p>
-                )}
-              </>
-            )}
-
-            <div className="jaguar-auth-assurance">
-              <BrandIcon name="qr" size={16} tone="emerald" />
-              <span>บัตรและ QR ของคุณอยู่ในมือถือ</span>
-            </div>
-          </section>
-        </main>
-
-        <footer className="jaguar-auth-footer">
-          <span>JAGUAR SPK MEMBER</span>
-          <span>สมุทรปราการ</span>
-        </footer>
-      </div>
+          </footer>
+        </section>
+      </main>
+      <nav aria-label="เมนูหลัก (มือถือ)" className="v3-bottom-nav" data-testid="v3-bottom-nav">
+        <Link href="/" aria-current="page"><V3Icon name="house" size={20} /><span>หน้าแรก</span></Link>
+        <Link href="/menu"><V3Icon name="sparkles" size={20} /><span>เมนู</span></Link>
+        <Link href="/card"><V3Icon name="member" size={20} /><span>บัตรสมาชิก</span></Link>
+        <Link href="/redeem"><V3Icon name="gift" size={20} /><span>แลกรางวัล</span></Link>
+        <a href="#store-contact"><V3Icon name="map_pin" size={20} /><span>ร้าน/โทร</span></a>
+      </nav>
     </div>
   );
 }
