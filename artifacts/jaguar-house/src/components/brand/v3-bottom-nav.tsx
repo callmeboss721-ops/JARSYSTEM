@@ -2,48 +2,73 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { V3Icon } from "./v3-icon";
+import { V3Icon, type V3IconName } from "./v3-icon";
+import { useMenuCart } from "./use-menu-cart";
 
 type V3BottomNavProps = {
+  /** Optional override; by default the badge reads the shared localStorage cart. */
   cartCount?: number;
 };
 
-export function V3BottomNav({ cartCount = 0 }: V3BottomNavProps) {
-  const pathname = usePathname();
-  const isHome = pathname === "/";
-  const isMenu = pathname === "/menu";
-  const isCard = pathname === "/card" || pathname === "/card/cannabis" || pathname === "/cannabis-card";
-  const isRedeem = pathname === "/redeem";
+type NavItem = {
+  href: string;
+  label: string;
+  icon: V3IconName;
+  match: (pathname: string) => boolean;
+  testId: string;
+  badge?: boolean;
+};
+
+const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/", label: "หน้าแรก", icon: "house", match: (p) => p === "/", testId: "nav-home" },
+  { href: "/menu", label: "เมนู", icon: "menu", match: (p) => p === "/menu", testId: "nav-menu" },
+  {
+    href: "/cart",
+    label: "ตะกร้า",
+    icon: "cart",
+    match: (p) => p === "/cart",
+    testId: "nav-cart",
+    badge: true,
+  },
+  {
+    href: "/card",
+    label: "VIP",
+    icon: "crown",
+    match: (p) => p === "/card" || p.startsWith("/card/") || p === "/cannabis-card",
+    testId: "nav-card",
+  },
+  { href: "/track", label: "ติดตาม", icon: "truck", match: (p) => p === "/track", testId: "nav-track" },
+];
+
+/** Mobile-only (hidden ≥768px) 5-button bottom navigation, 66px + safe-area. */
+export function V3BottomNav({ cartCount }: V3BottomNavProps) {
+  const pathname = usePathname() ?? "/";
+  const { count } = useMenuCart();
+  const badgeCount = cartCount ?? count;
 
   return (
     <nav aria-label="เมนูหลัก (มือถือ)" className="v3-bottom-nav" data-testid="v3-bottom-nav">
-      <Link href="/" aria-current={isHome ? "page" : undefined}>
-        <V3Icon name="house" size={20} />
-        <span>หน้าแรก</span>
-      </Link>
-      <Link href="/menu" aria-current={isMenu ? "page" : undefined} className="v3-bottom-nav__menu">
-        <span className="v3-bottom-nav__icon-box">
-          <V3Icon name="sparkles" size={20} />
-          {cartCount > 0 ? (
-            <span className="v3-bottom-nav__badge" aria-label={`ในตะกร้า ${cartCount} รายการ`}>
-              {cartCount > 99 ? "99+" : cartCount}
+      {NAV_ITEMS.map((item) => {
+        const active = item.match(pathname);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            data-testid={item.testId}
+          >
+            <span className="v3-bottom-nav__icon-box">
+              <V3Icon name={item.icon} size={22} />
+              {item.badge && badgeCount > 0 ? (
+                <span className="v3-bottom-nav__badge" aria-label={`ในตะกร้า ${badgeCount} ชิ้น`}>
+                  {badgeCount > 99 ? "99+" : badgeCount}
+                </span>
+              ) : null}
             </span>
-          ) : null}
-        </span>
-        <span>เมนู</span>
-      </Link>
-      <Link href="/card" aria-current={isCard ? "page" : undefined}>
-        <V3Icon name="member" size={20} />
-        <span>บัตรสมาชิก</span>
-      </Link>
-      <Link href="/redeem" aria-current={isRedeem ? "page" : undefined}>
-        <V3Icon name="gift" size={20} />
-        <span>แลกรางวัล</span>
-      </Link>
-      <Link href="/#store-contact">
-        <V3Icon name="map_pin" size={20} />
-        <span>ร้าน/โทร</span>
-      </Link>
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

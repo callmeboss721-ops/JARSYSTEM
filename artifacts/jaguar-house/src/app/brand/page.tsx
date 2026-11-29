@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@workspace/jaguar-spk-design-system/components/ui/button";
 import { BrandArtworkButton, BrandDeliveryLink } from "@/components/brand/brand-button";
+import { V3BottomNav } from "@/components/brand/v3-bottom-nav";
+import { STORE } from "@/config/store";
 
 const GOOGLE_MAPS_URL =
   "https://www.google.com/maps/place/Jaguar+spk+%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B8%81%E0%B8%B1%E0%B8%8D%E0%B8%8A%E0%B8%B2+%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%A1+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%89%E0%B8%B1%E0%B8%99/@13.6100796,100.6008541,17z/data=!3m1!4b1!4m6!3m5!1s0x30e2a17b24c91b0f:0x2dd52ed6c8dbd489!8m2!3d13.6100796!4d100.6008541!16s%2Fg%2F11z_klv87h?hl=th&entry=ttu&g_ep=EgoyMDI2MTExNS4wIKXMDSoASAFQAw%3D%3D";
-const STORE_PHONE = "0996125914";
+const STORE_PHONE = STORE.phoneTel;
+const STORE_PHONE_DISPLAY = STORE.phoneDisplay;
 
 export const metadata: Metadata = {
   title: "รู้จัก JAGUAR SPK | 97/56 ซอยบุญศิริ 6",
@@ -53,7 +56,7 @@ const pathways = [
 
 export default function BrandPage() {
   return (
-    <main className="brand-story-ambient min-h-[100dvh] overflow-hidden bg-background text-foreground">
+    <main className="brand-story-ambient min-h-[100dvh] overflow-hidden bg-background pb-24 text-foreground md:pb-0">
       <header className="border-b border-border/70">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <Link
@@ -74,7 +77,7 @@ export default function BrandPage() {
               <span className="font-display text-sm font-semibold tracking-widest text-accent">
                 JAGUAR SPK
               </span>
-              <span className="text-xs text-muted-foreground">97/56 ซอยบุญศิริ 6</span>
+              <span className="text-xs text-muted-foreground">{STORE.address}</span>
             </span>
           </Link>
           <nav aria-label="เมนูหน้าแนะนำแบรนด์" className="flex items-center gap-2">
@@ -83,6 +86,13 @@ export default function BrandPage() {
               className="hidden min-h-11 items-center rounded-[var(--radius)] px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             >
               หน้าแรก
+            </Link>
+            <Link
+              href="/brand"
+              aria-current="page"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius)] px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              แบรนด์
             </Link>
             <Button asChild variant="outline" size="sm">
               <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">
@@ -184,7 +194,7 @@ export default function BrandPage() {
                 <p className="font-mono text-xs tracking-widest text-secondary">ที่ร้าน</p>
                 <h3 className="mt-4 font-display text-xl font-semibold">แวะมาพบกัน</h3>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  JAGUAR SPK อยู่ที่ 97/56 ซอยบุญศิริ 6 จังหวัดสมุทรปราการ
+                  JAGUAR SPK อยู่ที่ {STORE.address}
                   เปิดแผนที่เพื่อดูตำแหน่งร้านก่อนเดินทาง
                 </p>
                 <a
@@ -256,7 +266,7 @@ export default function BrandPage() {
                 href={`tel:${STORE_PHONE}`}
                 className="mt-2 inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {STORE_PHONE}
+                {STORE_PHONE_DISPLAY}
               </a>
             </article>
             <article className="rounded-[var(--radius)] border border-border/80 bg-card/70 p-5">
@@ -287,7 +297,7 @@ export default function BrandPage() {
                 className="mt-2 inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`โทรสอบถามพื้นที่และเงื่อนไขจัดส่ง ${STORE_PHONE}`}
               >
-                โทร {STORE_PHONE} เพื่อยืนยันก่อนสั่ง
+                โทร {STORE_PHONE_DISPLAY} เพื่อยืนยันก่อนสั่ง
               </a>
             </article>
             <article className="rounded-[var(--radius)] border border-secondary/30 bg-card/70 p-5 sm:col-span-2 lg:col-span-2">
@@ -381,7 +391,7 @@ export default function BrandPage() {
               อยากรู้ข้อมูลเพิ่มเติม?
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-              เปิด 24 ชั่วโมง · โทร {STORE_PHONE} · จัดส่งบริเวณใกล้เคียงบางเมือง
+              เปิด 24 ชั่วโมง · โทร {STORE_PHONE_DISPLAY} · จัดส่งบริเวณใกล้เคียงบางเมือง
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -414,7 +424,7 @@ export default function BrandPage() {
           >
             JAGUAR SPK
           </Link>
-          <span>97/56 ซอยบุญศิริ 6 · สมุทรปราการ</span>
+          <span>{STORE.address}</span>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link
               href="/card"
@@ -431,6 +441,7 @@ export default function BrandPage() {
           </div>
         </footer>
       </div>
+      <V3BottomNav />
     </main>
   );
 }

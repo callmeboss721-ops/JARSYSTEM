@@ -23,6 +23,7 @@ import {
   createSingleFlightGuard,
   hasActivePendingRedemption,
 } from "./redemption-guard";
+import { STORE } from "@/config/store";
 
 export type WalletClub = AuthClub;
 
@@ -641,7 +642,7 @@ export function WalletMemberPass({
 
           {(fullCardHref || footerSlot) && (
             <div className="wallet-pass__footer-bar">
-              <span>บุญศิริ ซอย 6 · เปิด 24 ชม.</span>
+              <span>{STORE.address}</span>
               {footerSlot ?? (
                 fullCardHref ? (
                   <Link

@@ -1,33 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Bai_Jamjuree, IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google";
+import { Kanit, Prompt } from "next/font/google";
 import "./globals.css";
 import "./brand-id-2026.css";
 import "./v3-wallet.css";
+import "./fonts.css";
 import { Providers } from "./providers";
 import { tokens } from "@workspace/jaguar-spk-design-system";
 
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jaguar-krathm-kaychaa.replit.app";
 
-const baiJamjuree = Bai_Jamjuree({
+/* Thai-complete fonts: Prompt for body/UI text, Kanit for display headings. */
+const prompt = Prompt({
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-bai-jamjuree",
+  variable: "--font-prompt",
 });
 
-const ibmPlexSansThai = IBM_Plex_Sans_Thai({
+const kanit = Kanit({
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
-  variable: "--font-ibm-plex-thai",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  display: "swap",
-  variable: "--font-jetbrains-mono",
+  variable: "--font-kanit",
 });
 
 export const metadata: Metadata = {
@@ -80,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="th"
-      className={`dark ${baiJamjuree.variable} ${ibmPlexSansThai.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${prompt.variable} ${kanit.variable}`}
       data-brand-theme="2026"
       suppressHydrationWarning
     >
