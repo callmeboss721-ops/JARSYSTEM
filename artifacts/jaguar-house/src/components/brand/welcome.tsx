@@ -26,6 +26,7 @@ import {
 } from "./loyalty-api";
 import { clearMemberCache, setSessionHint } from "./api-utils";
 import { V3Icon } from "./v3-icon";
+import { V3BottomNav } from "./v3-bottom-nav";
 import { WalletMemberPass, type WalletClub, type WalletHistoryItem } from "./wallet-member-pass";
 
 const GOOGLE_MAPS_URL =
@@ -537,13 +538,7 @@ export function Welcome({
           </footer>
         </section>
       </main>
-      <nav aria-label="เมนูหลัก (มือถือ)" className="v3-bottom-nav" data-testid="v3-bottom-nav">
-        <Link href="/" aria-current="page"><V3Icon name="house" size={20} /><span>หน้าแรก</span></Link>
-        <Link href="/menu"><V3Icon name="sparkles" size={20} /><span>เมนู</span></Link>
-        <Link href="/card"><V3Icon name="member" size={20} /><span>บัตรสมาชิก</span></Link>
-        <Link href="/redeem"><V3Icon name="gift" size={20} /><span>แลกรางวัล</span></Link>
-        <a href="#store-contact"><V3Icon name="map_pin" size={20} /><span>ร้าน/โทร</span></a>
-      </nav>
+      <V3BottomNav />
     </div>
   );
 }
