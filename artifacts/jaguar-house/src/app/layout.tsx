@@ -8,7 +8,9 @@ import "./fonts.css";
 import { Providers } from "./providers";
 import { tokens } from "@workspace/jaguar-spk-design-system";
 
-const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jaguar-krathm-kaychaa.replit.app";
+const siteOrigin =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://jarsystem.vercel.app");
 
 /* Thai-complete fonts: Prompt for body/UI text, Kanit for display headings. */
 const prompt = Prompt({
