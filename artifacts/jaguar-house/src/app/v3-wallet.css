@@ -337,6 +337,7 @@
   place-items: center;
 }
 
+.wallet-pass__emblem svg,
 .wallet-pass__emblem img {
   width: 100%;
   height: 100%;
@@ -505,19 +506,45 @@
   padding: 0;
 }
 
+/* Stamp artwork — jaguar_spk_svg_pack_2026 (public/assets/icons/svg/pack-2026/cards) */
 .wallet-pass__slots-grid .slot {
   width: 100%;
   height: 28px;
+  border: 0;
   border-radius: var(--r-sm);
+  background: no-repeat center / contain url("/assets/icons/svg/pack-2026/cards/stamp-empty.svg");
 }
 
 .wallet-pass__slots-grid .slot .n {
   font-size: 0.6rem;
 }
 
+.wallet-pass__slots-grid .slot.next {
+  border: 0;
+  animation: none;
+  color: var(--pass-accent);
+  filter: drop-shadow(0 0 4px var(--pass-accent));
+}
+
+.wallet-pass__slots-grid .slot.done {
+  border: 0;
+  box-shadow: none;
+  background: no-repeat center / contain url("/assets/icons/svg/pack-2026/cards/stamp-kratom-gold.svg");
+  filter: drop-shadow(0 0 5px var(--pass-accent));
+}
+
+.wallet-pass.t-cannabis .wallet-pass__slots-grid .slot.done {
+  background-image: url("/assets/icons/svg/pack-2026/cards/stamp-cannabis-green.svg");
+}
+
 .wallet-pass__slots-grid .slot.done::after {
-  width: 13px;
-  height: 13px;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-pass__slots-grid .slot.done {
+    animation: none;
+  }
 }
 
 /* Apple Wallet Perforation Divider */

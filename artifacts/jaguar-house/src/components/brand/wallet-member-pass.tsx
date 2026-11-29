@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import Image from "next/image";
+import { JaguarPackLogo } from "./jaguar-pack-logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
@@ -348,14 +349,7 @@ export function WalletMemberPass({
           <header className="wallet-pass__header">
             <div className="wallet-pass__identity">
               <span className="wallet-pass__emblem">
-                <Image
-                  src="/brand/jaguar-spk-emblem-crisp.webp"
-                  alt="ตรา JAGUAR SPK"
-                  width={84}
-                  height={84}
-                  priority
-                  sizes="42px"
-                />
+                <JaguarPackLogo size={36} title="ตรา JAGUAR SPK" />
               </span>
               <div className="wallet-pass__titles">
                 <span className="wallet-pass__tag" data-testid={`pass-tag-${club}`}>
