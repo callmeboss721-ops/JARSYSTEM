@@ -55,9 +55,29 @@ export function OwnerProducts() {
   const [csvErrors, setCsvErrors] = useState<string[]>([]);
   const [csvMessage, setCsvMessage] = useState("");
   const [csvMessageIsError, setCsvMessageIsError] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogCategory, setCatalogCategory] = useState("");
+  const [catalogStatus, setCatalogStatus] = useState<"all" | "active" | "inactive">("all");
 
   const busy = saving || createProduct.isPending || updateProduct.isPending;
   const existingProducts = products.data ?? [];
+  const catalogCategories = useMemo(
+    () => [...new Set(existingProducts.map((item) => item.category))].sort((a, b) => a.localeCompare(b, "th")),
+    [existingProducts],
+  );
+  const filteredProducts = useMemo(() => {
+    const q = catalogSearch.trim().toLocaleLowerCase("th-TH");
+    return existingProducts.filter((item) => {
+      if (catalogCategory && item.category !== catalogCategory) return false;
+      if (catalogStatus === "active" && !item.is_active) return false;
+      if (catalogStatus === "inactive" && item.is_active) return false;
+      if (!q) return true;
+      return (
+        item.name.toLocaleLowerCase("th-TH").includes(q) ||
+        item.category.toLocaleLowerCase("th-TH").includes(q)
+      );
+    });
+  }, [existingProducts, catalogCategory, catalogStatus, catalogSearch]);
   const csvImportRows = useMemo(() => csvRows.filter((item) => !item.duplicate).map((item) => item.row), [csvRows]);
 
   useEffect(() => {
@@ -257,25 +277,51 @@ export function OwnerProducts() {
         <form onSubmit={saveProduct} className="grid gap-4 md:grid-cols-2">
           <div>
             <Label htmlFor="catalog-product-name">ชื่อสินค้า</Label>
-            <Input id="catalog-product-name" className="mt-2" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} required />
+            <Input id="catalog-product-name" className="mt-2 min-h-12" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} required />
           </div>
           <div>
             <Label htmlFor="catalog-product-category">หมวดหมู่</Label>
-            <Input id="catalog-product-category" className="mt-2" maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} required placeholder="เช่น เครื่องดื่ม" />
+            <Input id="catalog-product-category" className="mt-2 min-h-12" maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} required placeholder="เช่น เครื่องดื่ม" />
+            <div className="v3-chip-row mt-2" aria-label="เลือกหมวดหมู่ด่วน">
+              {["เครื่องดื่มกระท่อม", "กัญชา", "เครื่องดื่มทั่วไป", "อุปกรณ์"].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="v3-preset-chip"
+                  data-active={category === preset}
+                  onClick={() => setCategory(preset)}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
           <div>
             <Label htmlFor="catalog-product-price">ราคาอ้างอิง (บาท)</Label>
-            <Input id="catalog-product-price" className="mt-2" type="number" min={1} max={100_000_000} step={1} inputMode="numeric" value={price} onChange={(event) => setPrice(event.target.value)} required />
+            <Input id="catalog-product-price" className="mt-2 min-h-12" type="number" min={1} max={100_000_000} step={1} inputMode="numeric" value={price} onChange={(event) => setPrice(event.target.value)} required />
           </div>
           {!editing && (
             <>
               <div>
                 <Label htmlFor="catalog-product-stock">จำนวนสต็อกเริ่มต้น (ไม่บังคับ)</Label>
-                <Input id="catalog-product-stock" className="mt-2" type="number" min={0} max={1_000_000} step={1} inputMode="numeric" value={stockQuantity} onChange={(event) => setStockQuantity(event.target.value)} />
+                <Input id="catalog-product-stock" className="mt-2 min-h-12" type="number" min={0} max={1_000_000} step={1} inputMode="numeric" value={stockQuantity} onChange={(event) => setStockQuantity(event.target.value)} />
               </div>
               <div>
                 <Label htmlFor="catalog-product-unit">หน่วยสต็อก</Label>
-                <Input id="catalog-product-unit" className="mt-2" maxLength={24} value={stockUnit} onChange={(event) => setStockUnit(event.target.value)} placeholder="เช่น ขวด, ชิ้น" />
+                <Input id="catalog-product-unit" className="mt-2 min-h-12" maxLength={24} value={stockUnit} onChange={(event) => setStockUnit(event.target.value)} placeholder="เช่น ขวด, ชิ้น" />
+                <div className="v3-chip-row mt-2" aria-label="เลือกหน่วยสต็อกด่วน">
+                  {["ขวด", "กรัม", "ชิ้น", "ซอง"].map((unitPreset) => (
+                    <button
+                      key={unitPreset}
+                      type="button"
+                      className="v3-preset-chip"
+                      data-active={stockUnit === unitPreset}
+                      onClick={() => setStockUnit(unitPreset)}
+                    >
+                      {unitPreset}
+                    </button>
+                  ))}
+                </div>
               </div>
             </>
           )}
@@ -293,7 +339,7 @@ export function OwnerProducts() {
             <Input
               key={fileInputKey}
               id="catalog-product-image"
-              className="mt-2"
+              className="mt-2 min-h-11"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(event) => {
@@ -305,17 +351,17 @@ export function OwnerProducts() {
             {editing?.has_image && !removeImage && !imageFile && (
               <div className="mt-3 flex items-center gap-3">
                 <img className="h-20 w-20 rounded-xl border border-[var(--line)] object-cover" src={`${OWNER}/products/${encodeURIComponent(editing.id)}/image`} alt={`ภาพอ้างอิง ${editing.name}`} />
-                <Button type="button" variant="outline" size="sm" onClick={() => setRemoveImage(true)}>นำภาพออก</Button>
+                <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setRemoveImage(true)}>นำภาพออก</Button>
               </div>
             )}
             {previewUrl && <img className="mt-3 h-24 w-24 rounded-xl border border-[var(--line)] object-cover" src={previewUrl} alt="ตัวอย่างภาพอ้างอิงสินค้า" />}
             {removeImage && <p role="status" className="text-sm text-[var(--muted)] mt-2">บันทึกแล้วภาพเดิมจะถูกนำออกจากรายการสินค้า</p>}
           </div>
           <div className="md:col-span-2 flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy || createProduct.isPending || updateProduct.isPending}>
+            <Button type="submit" className="min-h-12 px-6" disabled={busy || createProduct.isPending || updateProduct.isPending}>
               {busy ? "กำลังบันทึก…" : editing ? "บันทึกสินค้า" : "เพิ่มสินค้า"}
             </Button>
-            {editing && <Button type="button" variant="outline" disabled={busy} onClick={resetForm}>ยกเลิก</Button>}
+            {editing && <Button type="button" variant="outline" className="min-h-12" disabled={busy} onClick={resetForm}>ยกเลิก</Button>}
           </div>
           {message && <p role={messageIsError ? "alert" : "status"} className={`md:col-span-2 text-sm ${messageIsError ? "field-error" : "text-[var(--emerald-2)]"}`}>{message}</p>}
         </form>
@@ -333,7 +379,7 @@ export function OwnerProducts() {
         <p className="mt-2 break-all text-xs text-[var(--muted)]">หัวตาราง: {CSV_HEADERS.join(", ")}</p>
         <div className="mt-4">
           <Label htmlFor="catalog-csv-file">ไฟล์ CSV</Label>
-          <Input id="catalog-csv-file" className="mt-2" type="file" accept=".csv,text/csv" onChange={(event) => void previewCsv(event.target.files?.[0])} />
+          <Input id="catalog-csv-file" className="mt-2 min-h-11" type="file" accept=".csv,text/csv" onChange={(event) => void previewCsv(event.target.files?.[0])} />
         </div>
         {csvReading && <LoadingState label="กำลังตรวจสอบไฟล์ CSV" compact />}
         {csvFileName && <p className="mt-3 text-sm" role="status">ไฟล์ที่เลือก: {csvFileName}</p>}
@@ -356,7 +402,7 @@ export function OwnerProducts() {
               </table>
             </div>
             <p className="mt-3 text-sm text-[var(--muted)]">ตรวจพบ {csvRows.length} แถว · นำเข้าได้ {csvImportRows.length} · ข้ามรายการซ้ำ {csvRows.length - csvImportRows.length}</p>
-            <Button type="button" className="mt-4" disabled={!csvImportRows.length || !!csvErrors.length || importProducts.isPending} onClick={() => void confirmImport()}>
+            <Button type="button" className="mt-4 min-h-12" disabled={!csvImportRows.length || !!csvErrors.length || importProducts.isPending} onClick={() => void confirmImport()}>
               {importProducts.isPending ? "กำลังนำเข้า…" : `ยืนยันนำเข้า ${csvImportRows.length} รายการ`}
             </Button>
           </>
@@ -365,12 +411,59 @@ export function OwnerProducts() {
       </section>
 
       <section className="panel p-5 sm:p-6" aria-labelledby="catalog-list-title">
-        <h2 id="catalog-list-title" className="font-display text-xl font-semibold mb-4">รายการสินค้า</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 id="catalog-list-title" className="font-display text-xl font-semibold">รายการสินค้า</h2>
+          <span className="chip">{filteredProducts.length} / {existingProducts.length} รายการ</span>
+        </div>
+        {!!existingProducts.length && (
+          <div className="space-y-3 mb-4">
+            <div className="field">
+              <Label htmlFor="catalog-search-filter">ค้นหาในแคตตาล็อก</Label>
+              <Input
+                id="catalog-search-filter"
+                className="min-h-11"
+                inputMode="search"
+                placeholder="ค้นหาชื่อสินค้าหรือหมวดหมู่…"
+                value={catalogSearch}
+                onChange={(event) => setCatalogSearch(event.target.value)}
+              />
+            </div>
+            <div className="v3-chip-row" role="group" aria-label="กรองตามสถานะสินค้า">
+              {([
+                ["all", "ทั้งหมด"],
+                ["active", "เปิดขายอยู่"],
+                ["inactive", "ปิดชั่วคราว"],
+              ] as const).map(([statusKey, statusLabel]) => (
+                <button
+                  key={statusKey}
+                  type="button"
+                  className="v3-filter-chip"
+                  data-active={catalogStatus === statusKey}
+                  onClick={() => setCatalogStatus(statusKey)}
+                >
+                  {statusLabel}
+                </button>
+              ))}
+              {catalogCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className="v3-filter-chip"
+                  data-active={catalogCategory === cat}
+                  onClick={() => setCatalogCategory((current) => (current === cat ? "" : cat))}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {products.isLoading ? <LoadingState label="กำลังโหลดสินค้า" compact /> :
           products.isError ? <ErrorState message={errorText(products.error)} onRetry={() => void products.refetch()} retrying={products.isFetching} /> :
-            !products.data?.length ? <EmptyState title="ยังไม่มีสินค้าในแคตตาล็อก" body="เพิ่มรายการด้วยฟอร์มด้านบน หรือเลือกไฟล์ CSV เพื่อตรวจสอบและนำเข้า" /> :
+            !existingProducts.length ? <EmptyState title="ยังไม่มีสินค้าในแคตตาล็อก" body="เพิ่มรายการด้วยฟอร์มด้านบน หรือเลือกไฟล์ CSV เพื่อตรวจสอบและนำเข้า" /> :
+              !filteredProducts.length ? <EmptyState title="ไม่พบสินค้าที่ตรงกับตัวกรอง" body="ลองล้างคำค้นหาหรือเปลี่ยนหมวดหมู่ที่เลือก" /> :
               <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
-                {products.data.map((product) => (
+                {filteredProducts.map((product) => (
                   <li key={product.id} className="min-w-0 rounded-xl border border-[var(--line)] p-4">
                     {product.has_image && <img className="mb-3 h-40 w-full rounded-lg border border-[var(--line)] object-cover" src={`${OWNER}/products/${encodeURIComponent(product.id)}/image`} alt={`ภาพอ้างอิง ${product.name}`} loading="lazy" />}
                     <div className="flex items-start justify-between gap-3">
@@ -388,8 +481,8 @@ export function OwnerProducts() {
                     </p>
                     {product.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--muted)]">{product.description}</p>}
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginEdit(product)}>แก้ไข</Button>
-                      <Button type="button" variant={product.is_active ? "ghost" : "secondary"} size="sm" disabled={busy} onClick={() => void toggleProduct(product)}>{product.is_active ? "ปิดสินค้า" : "เปิดสินค้า"}</Button>
+                      <Button type="button" variant="outline" size="sm" className="min-h-11 px-4" disabled={busy} onClick={() => beginEdit(product)}>แก้ไข</Button>
+                      <Button type="button" variant={product.is_active ? "ghost" : "secondary"} size="sm" className="min-h-11 px-4" disabled={busy} onClick={() => void toggleProduct(product)}>{product.is_active ? "ปิดสินค้า" : "เปิดสินค้า"}</Button>
                     </div>
                     <ProductStockPanel product={product} />
                   </li>
@@ -443,7 +536,7 @@ function ProductStockPanel({ product }: { product: OwnerProduct }) {
 
   return (
     <div className="mt-4 border-t border-[var(--line)] pt-3">
-      <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => void toggleHistory()}>
+      <Button type="button" variant="outline" size="sm" className="min-h-11 w-full sm:w-auto" aria-expanded={open} onClick={() => void toggleHistory()}>
         {open ? "ซ่อนสต็อกและประวัติ" : "ปรับสต็อก / ดูประวัติ"}
       </Button>
       {open && (
@@ -451,17 +544,17 @@ function ProductStockPanel({ product }: { product: OwnerProduct }) {
           <form className="space-y-3" onSubmit={submitStock}>
             <div>
               <Label htmlFor={`stock-quantity-${product.id}`}>จำนวนคงเหลือ</Label>
-              <Input id={`stock-quantity-${product.id}`} className="mt-1" type="number" min={0} max={1_000_000} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
+              <Input id={`stock-quantity-${product.id}`} className="mt-1 min-h-11" type="number" min={0} max={1_000_000} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
             </div>
             <div>
               <Label htmlFor={`stock-unit-${product.id}`}>หน่วย</Label>
-              <Input id={`stock-unit-${product.id}`} className="mt-1" maxLength={24} value={unit} onChange={(event) => setUnit(event.target.value)} required />
+              <Input id={`stock-unit-${product.id}`} className="mt-1 min-h-11" maxLength={24} value={unit} onChange={(event) => setUnit(event.target.value)} required />
             </div>
             <div>
               <Label htmlFor={`stock-reason-${product.id}`}>เหตุผลการปรับ (จำเป็น)</Label>
               <Textarea id={`stock-reason-${product.id}`} className="mt-1 min-h-20" maxLength={160} value={reason} onChange={(event) => setReason(event.target.value)} required />
             </div>
-            <Button type="submit" size="sm" disabled={updateStock.isPending}>{updateStock.isPending ? "กำลังบันทึก…" : "บันทึกสต็อก"}</Button>
+            <Button type="submit" size="sm" className="min-h-11 px-5" disabled={updateStock.isPending}>{updateStock.isPending ? "กำลังบันทึก…" : "บันทึกสต็อก"}</Button>
             {feedback && <p role={failed ? "alert" : "status"} className="text-xs">{feedback}</p>}
           </form>
           <StockHistoryPanel product={product} />

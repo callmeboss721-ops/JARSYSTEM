@@ -48,7 +48,8 @@ export default function OwnerPage(){
   const rewards=useQuery<RewardData[]>({queryKey:[`${OWNER}/rewards`],queryFn:()=>api(`${OWNER}/rewards`),enabled:auth===true&&view==="rewards"});
   const visibleMembers=(members.data??[]).filter(m=>!m.is_demo);
   const visibleRewards=(rewards.data??[]).filter(r=>!r.is_demo);
-  const pending=useQuery<RedemptionData[]>({queryKey:[`${OWNER}/pending`],queryFn:()=>api(`${OWNER}/pending`),enabled:auth===true&&view==="pending",refetchInterval:15000});
+  const pending=useQuery<RedemptionData[]>({queryKey:[`${OWNER}/pending`],queryFn:()=>api(`${OWNER}/pending`),enabled:auth===true,refetchInterval:15000});
+  const pendingCount=pending.data?.length??0;
   const securityKey=getGetOwnerSecurityQueryKey();
   const security=useGetOwnerSecurity({query:{queryKey:securityKey,enabled:auth===true,retry:false}});
   const cannabisFeature=useUpdateCannabisPointsFeature();
@@ -63,8 +64,9 @@ export default function OwnerPage(){
   const changePins=async(e:FormEvent)=>{e.preventDefault();if(staffPin&&!/^\d{4,12}$/.test(staffPin)){setMessage("PIN พนักงานต้องเป็นตัวเลข 4–12 หลัก");return;}if(ownerPin&&!/^\d{6,12}$/.test(ownerPin)){setMessage("PIN เจ้าของร้านต้องเป็นตัวเลข 6–12 หลัก");return;}if(!staffPin&&!ownerPin){setMessage("กรอก PIN ใหม่อย่างน้อยหนึ่งช่อง");return;}setBusy(true);try{await api(`${OWNER}/pins`,json("POST",{...(staffPin?{staff_pin:staffPin}:{}),...(ownerPin?{owner_pin:ownerPin}:{})}));setStaffPin("");setOwnerPin("");setAuth(false);clearScope(qc,"owner");if(staffPin)clearScope(qc,"staff");setPinError("");setMessage("บันทึก PIN แล้ว กรุณาเข้าสู่ระบบใหม่");}catch(e){setMessage(errorText(e));}finally{setBusy(false);}};
   const searchMemberHistory=(e:FormEvent)=>{e.preventDefault();const q=historySearch.trim();if(!q){setMessage("กรอกรหัสหรือชื่อสมาชิกเพื่อค้นประวัติ");return;}if(historyFrom&&historyTo&&historyFrom>historyTo){setMessage("วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด");return;}setMessage("");setHistoryFilter({q,...(historyFrom?{from:historyFrom}:{}),...(historyTo?{to:historyTo}:{})});};
   const setCannabisFeature=async(enabled:boolean)=>{setMessage("");try{await cannabisFeature.mutateAsync({data:{enabled}});await qc.invalidateQueries({queryKey:securityKey});setMessage(enabled?"เปิดการสะสมแต้มกัญชาแล้ว":"ปิดการสะสมแต้มกัญชาแล้ว");}catch(e){setMessage(errorText(e));}};
-   return <div className="owner-workspace min-h-[100dvh]"><header className="staff-topline sticky top-0 z-40 border-b border-[var(--line)]"><div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between"><Link href="/" className="flex items-center gap-2 no-underline"><JaguarMark size={34}/><span className="font-display tracking-wider text-[var(--gold-2)]">JAGUAR <small className="text-[var(--emerald-2)]">OWNER</small></span></Link>{auth&&<button className="btn btn-ghost !min-h-11 !px-4" onClick={logout}>ออกจากระบบ</button>}</div></header>
-  <main className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
+  const maxFormulaBaht=Math.max(1,...(summary.data?.by_formula.map(r=>r.amount_baht)??[1]));
+   return <div className="owner-workspace min-h-[100dvh]"><header className="staff-topline sticky top-0 z-40 border-b border-[var(--line)]"><div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-2"><Link href="/" className="flex items-center gap-2 no-underline min-h-11"><JaguarMark size={34}/><span className="font-display tracking-wider text-[var(--gold-2)]">JAGUAR <small className="text-[var(--emerald-2)]">OWNER</small></span></Link>{auth&&<div className="flex items-center gap-2"><Link href="/staff" className="btn btn-ghost !min-h-11 !px-3 text-xs">เคาน์เตอร์พนักงาน</Link><button className="btn btn-ghost !min-h-11 !px-4" onClick={logout}>ออกจากระบบ</button></div>}</div></header>
+  <main className={`mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 ${auth ? "v3-ops-shell" : ""}`}>
        {auth===null?<div className="max-w-sm mx-auto"><LoadingState label="กำลังตรวจสอบสิทธิ์เจ้าของร้าน" /></div>:!auth?<section className="staff-auth-grid owner-auth-grid">
          <div className="staff-auth-grid__main">
            <header className="staff-auth-intro mb-6"><p className="eyebrow">Owner access</p><h1 className="font-display text-3xl font-semibold mt-2">ห้องเจ้าของร้าน</h1><p className="text-sm text-[var(--muted)] mt-2">จัดการยอดขาย สมาชิก และระบบสะสมแต้ม</p></header>
@@ -84,28 +86,59 @@ export default function OwnerPage(){
            <p className="text-sm text-[var(--muted)]">จัดการยอดขาย สมาชิก และระบบสะสมแต้มจากพื้นที่เจ้าของร้าน</p>
          </aside>
        </section>
-    :<div className="space-y-5"><header className="flex flex-wrap justify-between items-end gap-3"><div><p className="eyebrow">Owner control room</p><h1 className="font-display text-3xl sm:text-4xl font-semibold">ภาพรวมร้าน</h1></div><Link href="/staff" className="btn btn-ghost !min-h-11 !px-4 text-sm">พื้นที่พนักงาน</Link></header>
-    {(security.data?.staff_default_pin||security.data?.owner_default_pin)&&<p role="status" className="rounded-xl border border-[var(--glass-line)] p-3 text-sm text-[var(--gold-2)]">ยังมี PIN เริ่มต้นที่ต้องเปลี่ยนในเมนูความปลอดภัย</p>}
-    {message&&<p role="status" className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-sm text-[var(--emerald-2)]">{message}</p>}
-    <nav className="owner-menu-tabs pill-switch grid grid-cols-2 min-[520px]:grid-cols-3 lg:grid-cols-4 p-1 gap-1 !rounded-[18px]" aria-label="เมนูเจ้าของร้าน">{tabs.map(t=><button key={t.id} type="button" className="owner-menu-tab tab !px-2 !rounded-[14px]" aria-pressed={view===t.id} data-testid={`owner-tab-${t.id}`} onClick={()=>setView(t.id)}><BrandIcon className="owner-menu-tab__image" name={t.icon} size={23} tone={view===t.id ? "gold" : "neutral"} /><span>{t.label}</span></button>)}</nav>
-     {view==="reports"&&(summary.isLoading?<LoadingState label="กำลังโหลดภาพรวมร้าน" />:summary.isError?<ErrorState message={errorText(summary.error)} onRetry={()=>void summary.refetch()} retrying={summary.isFetching}/>:summary.data&&<div className="space-y-6">
-        <section aria-label="ตัวเลขภาพรวม" className="owner-report-highlights grid grid-cols-2 lg:grid-cols-3 gap-3">
+    :<div className="space-y-5">
+      <header className="flex flex-wrap justify-between items-end gap-3">
+        <div><p className="eyebrow">Owner control room</p><h1 className="font-display text-2xl sm:text-4xl font-semibold">{tabs.find(t=>t.id===view)?.label ?? "ภาพรวมร้าน"}</h1></div>
+        {pendingCount>0 && view!=="pending" && (
+          <button type="button" className="v3-queue-alert sm:w-auto" onClick={()=>setView("pending")}>
+            <span>คำขอแลกรางวัลรอยืนยัน {pendingCount} รายการ</span>
+            <span className="font-mono text-xs">เปิดดู →</span>
+          </button>
+        )}
+      </header>
+      {(security.data?.staff_default_pin||security.data?.owner_default_pin)&&<p role="status" className="rounded-xl border border-[var(--glass-line)] p-3 text-sm text-[var(--gold-2)]">ยังมี PIN เริ่มต้นที่ต้องเปลี่ยนในเมนูความปลอดภัย</p>}
+      {message&&<p role="status" className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-sm text-[var(--emerald-2)]">{message}</p>}
+      <nav className="owner-menu-tabs v3-ops-tabstrip" aria-label="เมนูเจ้าของร้าน">
+        {tabs.map(t=>(
+          <button key={t.id} type="button" className="owner-menu-tab v3-ops-tabstrip__btn" aria-pressed={view===t.id} data-testid={`owner-tab-${t.id}`} onClick={()=>setView(t.id)}>
+            <BrandIcon className="owner-menu-tab__image" name={t.icon} size={18} tone={view===t.id ? "gold" : "neutral"} />
+            <span>{t.label}</span>
+            {t.id==="pending" && pendingCount>0 && <span className="v3-ops-tabstrip__badge">{pendingCount}</span>}
+          </button>
+        ))}
+      </nav>
+     {view==="reports"&&(summary.isLoading?<LoadingState label="กำลังโหลดภาพรวมร้าน" />:summary.isError?<ErrorState message={errorText(summary.error)} onRetry={()=>void summary.refetch()} retrying={summary.isFetching}/>:summary.data&&<div className="space-y-5">
+        <section className="v3-kpi-hero" aria-label="สรุปยอดขายวันนี้">
+          <div className="v3-kpi-hero__top">
+            <div>
+              <p className="eyebrow">Today live pulse</p>
+              <p className="text-xs text-[var(--muted)] mt-1">ยอดขายสะสมแต้มวันนี้ (เวลาไทย)</p>
+              <p className="v3-kpi-hero__amount mt-1">฿{Number(summary.data.today_sales).toLocaleString("th-TH")}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="btn btn-ghost !min-h-11 !px-3 text-xs" onClick={()=>void summary.refetch()} disabled={summary.isFetching}>{summary.isFetching?"กำลังอัปเดต…":"รีเฟรช"}</button>
+              <button type="button" className="btn btn-gold !min-h-11 !px-4 text-xs" data-testid="button-export-sales-csv" onClick={()=>{const dateStamp=new Date().toISOString().slice(0,10);downloadCsvFile(`jaguar-sales-report-${dateStamp}.csv`,buildOwnerSalesCsv(summary.data));setMessage("ส่งออกรายงานยอดขายเป็นไฟล์ CSV แล้ว");}}>ส่งออกยอดขาย (CSV)</button>
+            </div>
+          </div>
+          <div className="v3-kpi-hero__subgrid">
+            <div className="v3-kpi-hero__stat"><small>แต้มที่ออกวันนี้</small><strong>{Number(summary.data.today_points_issued).toLocaleString("th-TH")} แต้ม</strong></div>
+            <div className="v3-kpi-hero__stat"><small>จำนวนครั้งเข้าร้านวันนี้</small><strong>{Number(summary.data.today_visits).toLocaleString("th-TH")} ครั้ง</strong></div>
+            <div className="v3-kpi-hero__stat"><small>แลกฟรีหน้าร้านวันนี้</small><strong>{Number(summary.data.today_redemptions).toLocaleString("th-TH")} ครั้ง</strong></div>
+          </div>
+        </section>
+        <section aria-label="ตัวเลขภาพรวมสะสม" className="owner-report-highlights grid grid-cols-2 lg:grid-cols-3 gap-3">
           {[
-            ["ยอดขายวันนี้",summary.data.today_sales,"บาท","hero"],
-            ["แต้มที่ออกวันนี้",summary.data.today_points_issued,"แต้ม","primary"],
-            ["จำนวนครั้งเข้าร้านวันนี้",summary.data.today_visits,"ครั้ง","primary"],
-            ["แลกฟรีหน้าร้านวันนี้",summary.data.today_redemptions,"ครั้ง","gold"],
-            ["สมาชิกมีรายการซื้อกระท่อมจริง",summary.data.kratom_members,"คน","gold"],
-            ["สมาชิกมีรายการซื้อกัญชาจริง",summary.data.cannabis_members,"คน","green"],
-            ["ยอดขายรวม",summary.data.total_sales,"บาท","default"],
-            ["จำนวนครั้งเข้าร้านรวม",summary.data.total_visits,"ครั้ง","default"],
+            ["สมาชิกซื้อกระท่อมจริง",summary.data.kratom_members,"คน","gold"],
+            ["สมาชิกซื้อกัญชาจริง",summary.data.cannabis_members,"คน","green"],
+            ["ยอดขายสะสมรวม",summary.data.total_sales,"บาท","default"],
+            ["จำนวนเข้าร้านรวม",summary.data.total_visits,"ครั้ง","default"],
             ["แลกรางวัลรวม",summary.data.redemptions,"ครั้ง","default"],
             ["สมาชิกทั้งหมด",summary.data.members,"คน","default"],
-          ].map(([label,value,unit,tone])=><div className="panel p-4 sm:p-5" data-tone={tone} key={String(label)}><p className="text-xs text-[var(--muted)]">{label}</p><p className="font-display text-2xl sm:text-3xl font-semibold mt-2 tabular-nums">{Number(value).toLocaleString("th-TH")} <span className="text-sm font-normal text-[var(--muted)]">{unit}</span></p></div>)}
+          ].map(([label,value,unit,tone])=><div className="panel p-4 sm:p-5" data-tone={tone} key={String(label)}><p className="text-xs text-[var(--muted)]">{label}</p><p className="font-display text-xl sm:text-2xl font-semibold mt-1.5 tabular-nums">{Number(value).toLocaleString("th-TH")} <span className="text-xs font-normal text-[var(--muted)]">{unit}</span></p></div>)}
         </section>
-      <section className="panel p-4 sm:p-6"><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><p className="eyebrow">Sales mix</p><h2 className="font-display text-xl font-semibold mt-1">ยอดขายแยกตามสูตร</h2></div><button type="button" className="btn btn-ghost !min-h-11 !px-4 text-xs" data-testid="button-export-sales-csv" onClick={()=>{const dateStamp=new Date().toISOString().slice(0,10);downloadCsvFile(`jaguar-sales-report-${dateStamp}.csv`,buildOwnerSalesCsv(summary.data));setMessage("ส่งออกรายงานยอดขายเป็นไฟล์ CSV แล้ว");}}>ส่งออกยอดขาย (CSV)</button></div>{!summary.data.by_formula.length?<EmptyState title="ยังไม่มีรายการยอดขาย"/>:<>
-         <div className="space-y-2 sm:hidden">{summary.data.by_formula.map(row=><article key={row.formula} className="rounded-xl border border-[var(--line)] p-3 grid grid-cols-[minmax(0,1fr)_auto] gap-y-2 items-center"><div className="min-w-0"><p className="font-semibold text-sm">{formulaLabels[row.formula]}</p><p className="text-xs text-[var(--muted)]">วันนี้ {row.today_sales_count} บิล · {row.today_bottles_sold} ขวด</p><p className="text-xs text-[var(--muted)]">รวม {row.sales_count} บิล · {row.bottles_sold} ขวด</p></div><div className="text-right"><p className="font-mono font-semibold text-[var(--gold-2)]">วันนี้ ฿{row.today_amount_baht.toLocaleString("th-TH")}</p><p className="font-mono text-xs">รวม ฿{row.amount_baht.toLocaleString("th-TH")}</p></div><p className="col-span-2 text-xs text-[var(--gold-2)]">แต้มที่ให้วันนี้ {row.today_points_awarded} · รวม {row.points_awarded}</p></article>)}</div>
-         <div className="hidden sm:block overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="text-xs text-[var(--muted)] border-b border-[var(--line)]"><th className="py-3">สูตร</th><th className="py-3 text-right">บิลวันนี้</th><th className="py-3 text-right">ยอดวันนี้</th><th className="py-3 text-right">บิลรวม</th><th className="py-3 text-right">ขวดรวม</th><th className="py-3 text-right">แต้มรวม</th><th className="py-3 text-right">ยอดรวม</th></tr></thead><tbody>{summary.data.by_formula.map(row=><tr key={row.formula} className="border-b border-[var(--line)]"><th className="py-3 font-medium">{formulaLabels[row.formula]}</th><td className="py-3 text-right font-mono">{row.today_sales_count}</td><td className="py-3 text-right font-mono">฿{row.today_amount_baht.toLocaleString("th-TH")}</td><td className="py-3 text-right font-mono">{row.sales_count}</td><td className="py-3 text-right font-mono">{row.bottles_sold}</td><td className="py-3 text-right font-mono">{row.points_awarded}</td><td className="py-3 text-right font-mono">฿{row.amount_baht.toLocaleString("th-TH")}</td></tr>)}</tbody></table></div>
+      <section className="panel p-4 sm:p-6"><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><p className="eyebrow">Sales mix</p><h2 className="font-display text-xl font-semibold mt-1">ยอดขายแยกตามสูตร</h2></div><span className="text-xs text-[var(--muted)]">{summary.data.by_formula.length} สูตร</span></div>{!summary.data.by_formula.length?<EmptyState title="ยังไม่มีรายการยอดขาย"/>:<>
+         <div className="space-y-2.5 sm:hidden">{summary.data.by_formula.map(row=>{const sharePct=Math.max(6,Math.round((row.amount_baht/maxFormulaBaht)*100));return <article key={row.formula} className="rounded-xl border border-[var(--line)] p-3.5 grid gap-2"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-sm">{formulaLabels[row.formula]}</p><p className="text-xs text-[var(--muted)]">วันนี้ {row.today_sales_count} บิล · {row.today_bottles_sold} ขวด</p><p className="text-xs text-[var(--muted)]">รวม {row.sales_count} บิล · {row.bottles_sold} ขวด</p></div><div className="text-right shrink-0"><p className="font-mono font-semibold text-[var(--gold-2)]">วันนี้ ฿{row.today_amount_baht.toLocaleString("th-TH")}</p><p className="font-mono text-xs">รวม ฿{row.amount_baht.toLocaleString("th-TH")}</p></div></div><div className="v3-formula-bar" aria-hidden="true"><span className="v3-formula-bar__fill" style={{width:`${sharePct}%`}}/></div><p className="text-xs text-[var(--gold-2)]">แต้มที่ให้วันนี้ {row.today_points_awarded} · รวม {row.points_awarded}</p></article>;})}</div>
+         <div className="hidden sm:block overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="text-xs text-[var(--muted)] border-b border-[var(--line)]"><th className="py-3">สูตร</th><th className="py-3 text-right">บิลวันนี้</th><th className="py-3 text-right">ยอดวันนี้</th><th className="py-3 text-right">บิลรวม</th><th className="py-3 text-right">ขวดรวม</th><th className="py-3 text-right">แต้มรวม</th><th className="py-3 text-right">ยอดรวม</th></tr></thead><tbody>{summary.data.by_formula.map(row=>{const sharePct=Math.max(6,Math.round((row.amount_baht/maxFormulaBaht)*100));return <tr key={row.formula} className="border-b border-[var(--line)]"><th className="py-3 font-medium"><div>{formulaLabels[row.formula]}</div><div className="v3-formula-bar mt-1.5 max-w-[180px]" aria-hidden="true"><span className="v3-formula-bar__fill" style={{width:`${sharePct}%`}}/></div></th><td className="py-3 text-right font-mono">{row.today_sales_count}</td><td className="py-3 text-right font-mono">฿{row.today_amount_baht.toLocaleString("th-TH")}</td><td className="py-3 text-right font-mono">{row.sales_count}</td><td className="py-3 text-right font-mono">{row.bottles_sold}</td><td className="py-3 text-right font-mono">{row.points_awarded}</td><td className="py-3 text-right font-mono">฿{row.amount_baht.toLocaleString("th-TH")}</td></tr>;})}</tbody></table></div>
        </>}</section>
        <section className="owner-audit-panel panel p-4 sm:p-6" aria-labelledby="owner-history-heading">
          <div className="owner-audit-panel__heading"><div><p className="eyebrow">Member transaction history</p><h2 id="owner-history-heading" className="font-display text-xl font-semibold">ค้นประวัติรายการสมาชิก</h2></div><div className="flex items-center gap-2"><span className="owner-audit-panel__count">{history.data?.length ?? 0} รายการ</span>{history.data?.length?<button type="button" className="btn btn-ghost !min-h-11 !px-3 text-xs" data-testid="button-export-history-csv" onClick={()=>{const dateStamp=new Date().toISOString().slice(0,10);downloadCsvFile(`jaguar-member-history-${dateStamp}.csv`,buildOwnerActivityCsv(history.data));setMessage("ส่งออกประวัติรายการสมาชิกเป็นไฟล์ CSV แล้ว");}}>ส่งออก CSV</button>:null}</div></div>
@@ -145,7 +178,35 @@ export default function OwnerPage(){
     {view==="products"&&<OwnerProducts/>}
      {view==="product-sales"&&<OwnerProductSales/>}
     </div>}
-  </main></div>;
+  </main>
+  {auth && (
+    <nav className="v3-ops-dock" aria-label="แถบทางลัดเจ้าของร้านบนมือถือ">
+      <button type="button" className="v3-ops-dock__btn" data-active={view==="reports"} onClick={()=>setView("reports")}>
+        <BrandIcon name="dashboard" size={18} tone={view==="reports"?"gold":"neutral"} />
+        <span>ยอดขาย</span>
+      </button>
+      <button type="button" className="v3-ops-dock__btn" data-active={view==="products"} onClick={()=>setView("products")}>
+        <BrandIcon name="products" size={18} tone={view==="products"?"gold":"neutral"} />
+        <span>เมนูสินค้า</span>
+      </button>
+      <button type="button" className="v3-ops-dock__btn" data-active={view==="product-sales"} onClick={()=>setView("product-sales")}>
+        <BrandIcon name="lightning" size={18} tone={view==="product-sales"?"gold":"neutral"} />
+        <span>ขายทั่วไป</span>
+      </button>
+      <button type="button" className="v3-ops-dock__btn" data-active={view==="members"} onClick={()=>setView("members")}>
+        <BrandIcon name="members" size={18} tone={view==="members"?"gold":"neutral"} />
+        <span>สมาชิก</span>
+      </button>
+      <button type="button" className="v3-ops-dock__btn" data-active={view==="pending"} onClick={()=>setView("pending")}>
+        <span className="v3-ops-dock__icon-wrap">
+          <BrandIcon name="redeem" size={18} tone={view==="pending"?"gold":"neutral"} />
+          {pendingCount>0 && <span className="v3-ops-dock__badge">{pendingCount}</span>}
+        </span>
+        <span>แลกรางวัล</span>
+      </button>
+    </nav>
+  )}
+  </div>;
 }
 function Field({id,label,value,set,type="text"}:{id:string;label:string;value:string;set:(v:string)=>void;type?:"text"|"password"}){return <div className="field"><Label htmlFor={id}>{label}</Label><Input id={id} type={type} className="input !min-h-12" value={value} onChange={e=>set(e.target.value)} maxLength={type==="password"?12:120} autoComplete="off" required={type==="text"}/></div>}
 
