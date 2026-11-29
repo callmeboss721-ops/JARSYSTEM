@@ -120,24 +120,34 @@ export default function MenuPage() {
                         {m.price}฿ / {m.unit}
                       </span>
                     </div>
-                    <div className="v3-menu__qty">
+                    {q === 0 ? (
                       <button
                         type="button"
-                        aria-label={`ลด ${m.name}`}
-                        onClick={() => change(m.id, -1)}
-                        disabled={q === 0}
-                      >
-                        −
-                      </button>
-                      <output aria-live="polite">{q}</output>
-                      <button
-                        type="button"
+                        className="v3-home-menu__add"
                         aria-label={`เพิ่ม ${m.name}`}
                         onClick={() => change(m.id, 1)}
                       >
-                        +
+                        + สั่ง
                       </button>
-                    </div>
+                    ) : (
+                      <div className="v3-menu__qty">
+                        <button
+                          type="button"
+                          aria-label={`ลด ${m.name}`}
+                          onClick={() => change(m.id, -1)}
+                        >
+                          −
+                        </button>
+                        <output aria-live="polite">{q}</output>
+                        <button
+                          type="button"
+                          aria-label={`เพิ่ม ${m.name}`}
+                          onClick={() => change(m.id, 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -162,7 +172,7 @@ export default function MenuPage() {
                 width={44}
                 height={44}
               />
-              <p>ยังไม่ได้เลือกรายการ — กดปุ่ม + ด้านบนเพื่อเพิ่มลงตะกร้า</p>
+              <p>ยังไม่ได้เลือกรายการ — กดปุ่ม + สั่ง ด้านบนเพื่อเพิ่มลงตะกร้า</p>
             </div>
           ) : (
             <>
@@ -178,12 +188,12 @@ export default function MenuPage() {
               </ul>
               <p className="v3-menu__total">รวม {total}฿</p>
               <div className="v3-menu__actions">
+                <a href={LINE_URL} target="_blank" rel="noopener noreferrer">
+                  <V3Icon name="line" size={18} /> ส่งทาง LINE {STORE.lineHandle}
+                </a>
                 <button type="button" onClick={copySummary}>
                   {copied ? "คัดลอกแล้ว ✓" : "คัดลอกสรุปรายการ"}
                 </button>
-                <a href={LINE_URL} target="_blank" rel="noopener noreferrer">
-                  ส่งทาง LINE
-                </a>
                 <a href={`tel:${STORE.phoneTel}`}>
                   <V3Icon name="phone" size={18} /> โทร {STORE.phoneDisplay}
                 </a>
@@ -194,6 +204,16 @@ export default function MenuPage() {
             </>
           )}
         </section>
+
+        <footer className="v3-store-footer">
+          <div className="v3-store-footer__row">
+            <span>JAGUAR SPK · {STORE.address}</span>
+            <span>{STORE.hours}</span>
+          </div>
+          <p className="v3-store-footer__compliance">
+            20+ เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป · ไม่จำหน่ายให้เยาวชน สตรีมีครรภ์ และสตรีให้นมบุตร
+          </p>
+        </footer>
       </main>
 
       {count > 0 ? (

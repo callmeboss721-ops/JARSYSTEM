@@ -85,12 +85,12 @@ export default function CartPage() {
               </ul>
               <p className="v3-menu__total">รวม {total}฿</p>
               <div className="v3-menu__actions">
+                <a href={STORE.lineUrl} target="_blank" rel="noopener noreferrer">
+                  <V3Icon name="line" size={18} /> ส่งทาง LINE {STORE.lineHandle}
+                </a>
                 <button type="button" onClick={copySummary}>
                   {copied ? "คัดลอกแล้ว ✓" : "คัดลอกสรุปรายการ"}
                 </button>
-                <a href={STORE.lineUrl} target="_blank" rel="noopener noreferrer">
-                  <V3Icon name="line" size={18} /> ส่งทาง LINE
-                </a>
                 <a href={`tel:${STORE.phoneTel}`}>
                   <V3Icon name="phone" size={18} /> โทร {STORE.phoneDisplay}
                 </a>
@@ -101,6 +101,16 @@ export default function CartPage() {
             </>
           )}
         </section>
+
+        <footer className="v3-store-footer">
+          <div className="v3-store-footer__row">
+            <span>JAGUAR SPK · {STORE.address}</span>
+            <span>{STORE.hours}</span>
+          </div>
+          <p className="v3-store-footer__compliance">
+            20+ เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป · ไม่จำหน่ายให้เยาวชน สตรีมีครรภ์ และสตรีให้นมบุตร
+          </p>
+        </footer>
       </main>
       <V3BottomNav />
     </div>

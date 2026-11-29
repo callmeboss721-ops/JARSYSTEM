@@ -514,6 +514,16 @@ export function Welcome({
 
             <div className="v3-store-actions">
               <a
+                href={LINE_CONTACT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary v3-store-line"
+                data-testid="link-delivery-contact"
+              >
+                <V3Icon name="line" size={18} />
+                <span>ติดต่อ / สั่งด่วนทาง LINE {STORE.lineHandle}</span>
+              </a>
+              <a
                 href={`tel:${STORE_PHONE}`}
                 className="btn btn-secondary"
                 data-testid="link-store-call"
@@ -530,16 +540,6 @@ export function Welcome({
               >
                 <V3Icon name="map_pin" size={17} />
                 <span>เปิดแผนที่</span>
-              </a>
-              <a
-                href={LINE_CONTACT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary v3-store-line"
-                data-testid="link-delivery-contact"
-              >
-                <V3Icon name="sparkles" size={17} />
-                <span>ติดต่อ / สอบถามส่งด่วนทาง LINE</span>
               </a>
             </div>
 
@@ -559,12 +559,17 @@ export function Welcome({
           </div>
 
           <footer className="v3-store-footer">
-            <span>JAGUAR SPK · {STORE.address}</span>
-            <nav aria-label="ลิงก์เพิ่มเติม">
-              <Link href="/brand">รู้จักแบรนด์</Link>
-              <Link href="/staff">พนักงาน</Link>
-              <Link href="/owner">เจ้าของร้าน</Link>
-            </nav>
+            <div className="v3-store-footer__row">
+              <span>JAGUAR SPK · {STORE.address}</span>
+              <nav aria-label="ลิงก์เพิ่มเติม">
+                <Link href="/brand">รู้จักแบรนด์</Link>
+                <Link href="/staff">พนักงาน</Link>
+                <Link href="/owner">เจ้าของร้าน</Link>
+              </nav>
+            </div>
+            <p className="v3-store-footer__compliance">
+              20+ เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป · ไม่จำหน่ายให้เยาวชน สตรีมีครรภ์ และสตรีให้นมบุตร
+            </p>
           </footer>
         </section>
       </main>

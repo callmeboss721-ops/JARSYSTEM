@@ -1,34 +1,35 @@
 @import "@workspace/jaguar-spk-design-system/styles.css";
 
 :root {
-  /* App naming aliases point to the design-system semantic tokens. */
+  /* App naming aliases point to the design-system semantic tokens (Dark Streetwear Luxury). */
   --bg: hsl(var(--background));
+  --bg-recessed: #050D08;
   --panel: hsl(var(--card));
   --panel-2: hsl(var(--popover));
-  --line: hsl(var(--border) / .72);
+  --line: hsl(var(--border) / .78);
   --line-2: hsl(var(--border));
   --control-line: hsl(var(--input));
   --text: hsl(var(--foreground));
   --muted: hsl(var(--muted-foreground));
-  --silver: hsl(var(--foreground) / .82);
-  --neon: hsl(var(--primary));
-  --neon-dim: hsl(var(--primary) / .12);
-  --gold: hsl(var(--secondary));
-  --gold-2: hsl(var(--accent));
-  --emerald: hsl(var(--primary) / .72);
-  --emerald-2: hsl(var(--primary));
-  --lime: hsl(var(--primary) / .8);
+  --silver: hsl(var(--foreground) / .84);
+  --neon: #A6FF00;
+  --neon-dim: rgba(166, 255, 0, .14);
+  --gold: #FFC400;
+  --gold-2: #FFC400;
+  --emerald: #00A651;
+  --emerald-2: #00A651;
+  --lime: #A6FF00;
   --cyan: hsl(var(--ring));
   --danger: hsl(var(--destructive));
-  --green: hsl(var(--primary));
-  --glass: hsl(var(--card) / .72);
-  --glass-line: hsl(var(--primary) / .2);
+  --green: #00A651;
+  --glass: rgba(13, 31, 16, .78);
+  --glass-line: rgba(166, 255, 0, .24);
   /* Prompt + Kanit both ship full Thai glyph sets (fixes ▯▯▯ tofu on Thai labels). */
   --font-sans: var(--font-prompt), "Noto Sans Thai", sans-serif;
   --font-mono: var(--font-prompt), "Noto Sans Thai", sans-serif;
   --font-display: var(--font-kanit), var(--font-prompt), "Noto Sans Thai", sans-serif;
-  /* Bottom-nav active tab colour requested by owner. */
-  --nav-active: #A3FF12;
+  /* Bottom-nav active tab colour — Dark Streetwear Luxury Neon Green. */
+  --nav-active: #A6FF00;
 }
 
 * { box-sizing: border-box; }
@@ -38,9 +39,9 @@ body {
   margin: 0;
   min-height: 100dvh;
   background:
-    radial-gradient(850px 500px at 88% -16%, rgba(217, 189, 115, 0.075), transparent 62%),
-    radial-gradient(720px 540px at -15% 105%, rgba(58, 122, 86, 0.13), transparent 64%),
-    linear-gradient(135deg, rgba(255,255,255,.012), transparent 45%),
+    radial-gradient(850px 500px at 88% -16%, rgba(255, 196, 0, 0.085), transparent 62%),
+    radial-gradient(720px 540px at -15% 105%, rgba(0, 166, 81, 0.14), transparent 64%),
+    linear-gradient(135deg, rgba(255,255,255,.014), transparent 45%),
     var(--bg);
   color: var(--text);
   font-family: var(--font-sans);

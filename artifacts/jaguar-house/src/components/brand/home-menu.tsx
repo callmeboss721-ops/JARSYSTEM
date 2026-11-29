@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { MENU, type MenuItem } from "./menu-data";
+import { MENU, cartTotal, type MenuItem } from "./menu-data";
 import { useMenuCart } from "./use-menu-cart";
 import { V3Icon } from "./v3-icon";
 import { STORE } from "@/config/store";
@@ -12,9 +12,10 @@ const GROUPS: ReadonlyArray<{ club: MenuItem["club"]; title: string; tag: string
   { club: "cannabis", title: "ดอกกัญชา", tag: "5 รายการ" },
 ];
 
-/** Compact product list for the home page: one-tap add to the shared cart + LINE order. */
+/** Compact product list for the home page: one-tap add / stepper to the shared cart + LINE order. */
 export function HomeMenu() {
   const { cart, change, count } = useMenuCart();
+  const total = cartTotal(cart);
 
   return (
     <div className="v3-home-menu" data-testid="home-menu">
@@ -31,7 +32,7 @@ export function HomeMenu() {
               const qty = cart[m.id] ?? 0;
               return (
                 <li key={m.id} className="v3-home-menu__row" data-testid={`home-menu-${m.id}`}>
-                  <Image src={m.img} alt={m.name} width={48} height={48} className="v3-home-menu__img" />
+                  <Image src={m.img} alt={m.name} width={56} height={56} className="v3-home-menu__img" />
                   <span className="v3-home-menu__info">
                     <strong>{m.name}</strong>
                     <small>{m.note}</small>
@@ -39,15 +40,39 @@ export function HomeMenu() {
                       {m.price}฿ / {m.unit}
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    className="v3-home-menu__add"
-                    data-in-cart={qty > 0}
-                    aria-label={`สั่ง ${m.name} เพิ่ม 1 ${m.unit}${qty > 0 ? ` (ในตะกร้า ${qty})` : ""}`}
-                    onClick={() => change(m.id, 1)}
-                  >
-                    {qty > 0 ? `+1 (${qty})` : "+ สั่ง"}
-                  </button>
+                  {qty > 0 ? (
+                    <div className="v3-home-menu__stepper" role="group" aria-label={`จำนวน ${m.name}`}>
+                      <button
+                        type="button"
+                        className="v3-home-menu__step-btn"
+                        aria-label={`ลด ${m.name}`}
+                        onClick={() => change(m.id, -1)}
+                      >
+                        −
+                      </button>
+                      <output className="v3-home-menu__step-qty" aria-live="polite">
+                        {qty}
+                      </output>
+                      <button
+                        type="button"
+                        className="v3-home-menu__step-btn"
+                        aria-label={`สั่ง ${m.name} เพิ่ม 1 ${m.unit} (ในตะกร้า ${qty})`}
+                        onClick={() => change(m.id, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="v3-home-menu__add"
+                      data-in-cart={false}
+                      aria-label={`สั่ง ${m.name} เพิ่ม 1 ${m.unit}`}
+                      onClick={() => change(m.id, 1)}
+                    >
+                      + สั่ง
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -58,7 +83,7 @@ export function HomeMenu() {
       <div className="v3-home-menu__cta">
         <Link href="/cart" className="btn btn-primary" data-testid="home-menu-checkout">
           <V3Icon name="cart" size={17} />
-          <span>{count > 0 ? `สั่งซื้อ (${count})` : "ดูตะกร้า"}</span>
+          <span>{count > 0 ? `สั่งซื้อ (${count} · ${total}฿)` : "ดูตะกร้า"}</span>
         </Link>
         <a
           href={STORE.lineUrl}
@@ -71,7 +96,19 @@ export function HomeMenu() {
           <span>แชท LINE {STORE.lineHandle}</span>
         </a>
       </div>
-      <p className="v3-home-menu__note">ร้านยืนยันยอดและค่าส่งทาง LINE หรือโทร {STORE.phoneDisplay} · ยังไม่มีชำระเงินในเว็บ</p>
+      <p className="v3-home-menu__note">
+        ร้านยืนยันยอดและค่าส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay} · ยังไม่มีชำระเงินในเว็บ
+      </p>
+
+      {count > 0 ? (
+        <Link href="/cart" className="v3-menu__floating-bar" data-testid="home-floating-cart">
+          <span>
+            ตะกร้า · <strong>{count} รายการ</strong>
+          </span>
+          <strong>{total}฿ → สั่งทาง LINE</strong>
+        </Link>
+      ) : null}
     </div>
   );
 }
+
