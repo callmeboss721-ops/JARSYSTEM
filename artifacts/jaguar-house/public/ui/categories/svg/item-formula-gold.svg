@@ -1,0 +1,33 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="jg-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF6B3"/>
+        <stop offset="48%" stop-color="#FFC400"/>
+        <stop offset="100%" stop-color="#D48200"/>
+      </linearGradient>
+      <linearGradient id="jg-emerald-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#C8FF4D"/>
+        <stop offset="50%" stop-color="#18E060"/>
+        <stop offset="100%" stop-color="#008C3E"/>
+      </linearGradient>
+      <linearGradient id="jg-blue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9BE7FF"/>
+        <stop offset="50%" stop-color="#29B6F6"/>
+        <stop offset="100%" stop-color="#0277BD"/>
+      </linearGradient>
+      <linearGradient id="jg-red-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFAB91"/>
+        <stop offset="50%" stop-color="#FF3D57"/>
+        <stop offset="100%" stop-color="#B71C1C"/>
+      </linearGradient>
+      <linearGradient id="jg-glass-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="rgba(166,255,0,0.28)"/>
+        <stop offset="100%" stop-color="rgba(0,166,81,0.08)"/>
+      </linearGradient>
+      <linearGradient id="jg-gold-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="rgba(255,232,128,0.32)"/>
+        <stop offset="100%" stop-color="rgba(212,130,0,0.08)"/>
+      </linearGradient>
+  </defs>
+  <rect x="18" y="7" width="12" height="5" rx="2" fill="url(#jg-gold-grad)"/><path d="M16 16a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V16z" fill="url(#jg-gold-glass)" stroke="url(#jg-gold-grad)" stroke-width="2.6"/><path d="M19 26l-1-5 3 2.2L24 19l3 4.2 3-2.2-1 5H19z" fill="url(#jg-gold-grad)"/>
+</svg>

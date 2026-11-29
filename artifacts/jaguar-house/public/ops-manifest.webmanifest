@@ -1,0 +1,31 @@
+{
+  "name": "JAGUAR OPS",
+  "short_name": "JAGUAR OPS",
+  "description": "พื้นที่ทำงานพนักงานและเจ้าของร้าน JAGUAR SPK",
+  "start_url": "/staff",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07120B",
+  "theme_color": "#07120B",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

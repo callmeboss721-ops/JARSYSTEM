@@ -1,0 +1,21 @@
+/* JAGUAR SPK 2026 Layer Effects Drop-In CSS */
+.jaguar-bg-aurora {
+  background-color: #050D08;
+  background-image: url('/brand/effects/webp/bg-aurora-emerald-dark.webp');
+  background-size: cover;
+  background-position: center;
+}
+.jaguar-grid-overlay {
+  background-image: url('/brand/effects/svg/cyber-grid-vignette.svg');
+  background-size: cover;
+  pointer-events: none;
+}
+.jaguar-card-foil {
+  background-image: url('/brand/effects/svg/vip-card-holo-foil.svg');
+  background-size: cover;
+}
+/* Alpha WebM Example:
+<video autoplay loop muted playsinline class="pointer-events-none absolute inset-0 w-full h-full object-cover">
+  <source src="/brand/effects/webm/fx-gold-particles-alpha.webm" type="video/webm" />
+</video>
+*/
