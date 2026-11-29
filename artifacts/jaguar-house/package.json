@@ -11,7 +11,7 @@
     "test:catalog-csv": "node --experimental-strip-types --test src/components/brand/owner-products-csv.test.ts",
     "test:pricing": "node --experimental-strip-types --test src/components/brand/loyalty-api.test.ts",
     "test:reports-csv": "node --experimental-strip-types --test src/components/brand/owner-reports-csv.test.ts",
-    "test:wallet-contract": "node --experimental-strip-types --test src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts",
+    "test:wallet-contract": "node --experimental-strip-types --test src/components/brand/wallet-contract.test.ts src/components/brand/menu-data.test.ts src/components/ui-kit/ui-kit.test.ts",
     "test:vercel-connect": "node --experimental-strip-types --test src/lib/vercel-connect.test.ts"
   },
   "devDependencies": {
