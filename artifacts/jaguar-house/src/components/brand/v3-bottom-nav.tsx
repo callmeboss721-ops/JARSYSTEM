@@ -5,9 +5,13 @@ import { usePathname } from "next/navigation";
 import { V3Icon, type V3IconName } from "./v3-icon";
 import { useMenuCart } from "./use-menu-cart";
 
+type V3BottomNavMode = "card" | "order";
+
 type V3BottomNavProps = {
   /** Optional override; by default the badge reads the shared localStorage cart. */
   cartCount?: number;
+  /** Dedicated navigation section: "card" for loyalty pass routes, "order" for storefront ordering routes. */
+  mode?: V3BottomNavMode;
 };
 
 type NavItem = {
@@ -19,9 +23,38 @@ type NavItem = {
   badge?: boolean;
 };
 
-const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "หน้าแรก", icon: "nav_home", match: (p) => p === "/", testId: "nav-home" },
-  { href: "/menu", label: "เมนู", icon: "nav_menu", match: (p) => p === "/menu", testId: "nav-menu" },
+const CARD_NAV_ITEMS: readonly NavItem[] = [
+  {
+    href: "/card",
+    label: "บัตรกระท่อม",
+    icon: "nav_vip",
+    match: (p) => p === "/" || p === "/card",
+    testId: "nav-card",
+  },
+  {
+    href: "/card/cannabis",
+    label: "บัตรกัญชา",
+    icon: "leaf",
+    match: (p) => p === "/card/cannabis" || p === "/cannabis-card",
+    testId: "nav-cannabis-card",
+  },
+  {
+    href: "/redeem",
+    label: "แลกรางวัล",
+    icon: "gift",
+    match: (p) => p === "/redeem",
+    testId: "nav-redeem",
+  },
+];
+
+const ORDER_NAV_ITEMS: readonly NavItem[] = [
+  {
+    href: "/order",
+    label: "สั่งซื้อ",
+    icon: "nav_menu",
+    match: (p) => p === "/order" || p === "/menu",
+    testId: "nav-menu",
+  },
   {
     href: "/cart",
     label: "ตะกร้า",
@@ -31,24 +64,43 @@ const NAV_ITEMS: readonly NavItem[] = [
     badge: true,
   },
   {
-    href: "/card",
-    label: "VIP",
-    icon: "nav_vip",
-    match: (p) => p === "/card" || p.startsWith("/card/") || p === "/cannabis-card",
-    testId: "nav-card",
+    href: "/track",
+    label: "ติดตาม",
+    icon: "nav_track",
+    match: (p) => p === "/track",
+    testId: "nav-track",
   },
-  { href: "/track", label: "ติดตาม", icon: "nav_track", match: (p) => p === "/track", testId: "nav-track" },
 ];
 
-/** Mobile-only (hidden ≥768px) 5-button bottom navigation, 66px + safe-area. */
-export function V3BottomNav({ cartCount }: V3BottomNavProps) {
+function inferMode(pathname: string): V3BottomNavMode {
+  if (
+    pathname === "/order" ||
+    pathname === "/menu" ||
+    pathname === "/cart" ||
+    pathname === "/track"
+  ) {
+    return "order";
+  }
+  return "card";
+}
+
+/** Mobile-only (hidden ≥768px) capsule bottom navigation separated cleanly by URL role (card vs order). */
+export function V3BottomNav({ cartCount, mode }: V3BottomNavProps) {
   const pathname = usePathname() ?? "/";
   const { count } = useMenuCart();
   const badgeCount = cartCount ?? count;
+  const resolvedMode = mode ?? inferMode(pathname);
+  const items = resolvedMode === "order" ? ORDER_NAV_ITEMS : CARD_NAV_ITEMS;
 
   return (
-    <nav aria-label="เมนูหลัก (มือถือ)" className="v3-bottom-nav" data-testid="v3-bottom-nav">
-      {NAV_ITEMS.map((item) => {
+    <nav
+      aria-label={resolvedMode === "order" ? "เมนูสั่งซื้อ (มือถือ)" : "เมนูบัตรสมาชิก (มือถือ)"}
+      className="v3-bottom-nav"
+      data-cols="3"
+      data-mode={resolvedMode}
+      data-testid="v3-bottom-nav"
+    >
+      {items.map((item) => {
         const active = item.match(pathname);
         return (
           <Link

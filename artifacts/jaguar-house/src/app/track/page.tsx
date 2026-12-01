@@ -21,11 +21,11 @@ export default function TrackPage() {
       <main className="v3-stack v3-menu">
         <header className="v3-menu__header">
           <div className="v3-menu__header-top">
-            <Link href="/" className="v3-top-link">
-              ← หน้าแรก
+            <Link href="/order" className="v3-top-link">
+              ← กลับหน้าสั่งซื้อ
             </Link>
-            <Link href="/brand" className="v3-top-link">
-              แบรนด์
+            <Link href="/cart" className="v3-top-link">
+              ตะกร้า
             </Link>
           </div>
           <h1>ติดตามออเดอร์</h1>

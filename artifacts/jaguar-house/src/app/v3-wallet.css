@@ -1431,6 +1431,9 @@ a.v3-layer-sub:hover {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
+.v3-bottom-nav[data-cols="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .v3-bottom-nav a {
   position: relative;
   min-width: var(--tap);

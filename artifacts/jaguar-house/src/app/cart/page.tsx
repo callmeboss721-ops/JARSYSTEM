@@ -31,11 +31,11 @@ export default function CartPage() {
       <main className="v3-stack v3-menu">
         <header className="v3-menu__header">
           <div className="v3-menu__header-top">
-            <Link href="/menu" className="v3-top-link">
-              ← เมนู
+            <Link href="/order" className="v3-top-link">
+              ← สั่งซื้อเพิ่ม
             </Link>
-            <Link href="/brand" className="v3-top-link">
-              แบรนด์
+            <Link href="/track" className="v3-top-link">
+              ติดตามออเดอร์
             </Link>
           </div>
           <h1>ตะกร้าของคุณ</h1>

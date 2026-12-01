@@ -14,7 +14,6 @@ import { api, errorText, json } from "./loyalty-api";
 const NAV = [
   { href: "/card", th: "บัตรกระท่อม", icon: "sprout", kind: "kratom" },
   { href: "/card/cannabis", th: "บัตรกัญชา", icon: "cannabis", kind: "cannabis" },
-  { href: "/menu", th: "เมนู", icon: "products", kind: "menu" },
   { href: "/redeem", th: "รางวัล", icon: "rewards", kind: "rewards" },
 ] as const satisfies readonly { href: string; th: string; icon: BrandIconName; kind: string }[];
 

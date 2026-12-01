@@ -28,7 +28,6 @@ import { clearMemberCache, setSessionHint } from "./api-utils";
 import { V3Icon } from "./v3-icon";
 import { V3BottomNav } from "./v3-bottom-nav";
 import { WalletMemberPass, type WalletClub, type WalletHistoryItem } from "./wallet-member-pass";
-import { HomeMenu } from "./home-menu";
 import { STORE } from "@/config/store";
 
 const GOOGLE_MAPS_URL = STORE.mapsUrl;
@@ -236,15 +235,12 @@ export function Welcome({
                 <small>{STORE.address}</small>
               </span>
             </Link>
-            <nav className="v3-topbar__actions" aria-label="เมนูพนักงาน">
+            <nav className="v3-topbar__actions" aria-label="เมนูบัตรสมาชิก">
+              <Link href="/card" className="v3-top-link" data-testid="link-card-top">
+                บัตรสมาชิก
+              </Link>
               <Link href="/brand" className="v3-top-link" data-testid="link-brand">
                 แบรนด์
-              </Link>
-              <Link href="/staff" className="v3-top-link" data-testid="link-staff">
-                พนักงาน
-              </Link>
-              <Link href="/owner" className="v3-top-link" data-testid="link-owner">
-                เจ้าของร้าน
               </Link>
             </nav>
           </div>
@@ -355,14 +351,11 @@ export function Welcome({
                 <span>ออก</span>
               </button>
             ) : null}
+            <Link href="/redeem" className="v3-top-link" data-testid="link-redeem-top">
+              แลกรางวัล
+            </Link>
             <Link href="/brand" className="v3-top-link" data-testid="link-brand">
               แบรนด์
-            </Link>
-            <Link href="/admin?desk=staff" className="v3-top-link" data-testid="link-staff">
-              พนักงาน
-            </Link>
-            <Link href="/admin" className="v3-top-link" data-testid="link-owner">
-              เจ้าของร้าน
             </Link>
           </div>
         </div>
@@ -417,25 +410,6 @@ export function Welcome({
             redemptionsLoading={redemptionsQuery.isLoading}
             fullCardHref={club === "cannabis" ? "/card/cannabis" : "/card"}
           />
-        </section>
-
-        {/* MENU: Products + one-tap order (between wallet and promo) */}
-        <section
-          id="menu-layer"
-          className="v3-layer"
-          aria-labelledby="home-menu-title"
-          data-testid="landing-layer-menu"
-        >
-          <div className="v3-layer-head">
-            <span className="v3-layer-kicker">MENU · เมนูสินค้า</span>
-            <Link href="/menu" className="v3-layer-sub">
-              ดูเมนูเต็ม →
-            </Link>
-          </div>
-          <h2 id="home-menu-title" className="sr-only">
-            เมนูสินค้า JAGUAR SPK
-          </h2>
-          <HomeMenu />
         </section>
 
         {/* LAYER 2: Compact Points & Promotion Check */}
@@ -563,8 +537,7 @@ export function Welcome({
               <span>JAGUAR SPK · {STORE.slogan}</span>
               <nav aria-label="ลิงก์เพิ่มเติม">
                 <Link href="/brand">รู้จักแบรนด์</Link>
-                <Link href="/staff">พนักงาน</Link>
-                <Link href="/owner">เจ้าของร้าน</Link>
+                <Link href="/redeem">แลกรางวัล</Link>
               </nav>
             </div>
             <p className="v3-store-footer__compliance">
@@ -573,7 +546,7 @@ export function Welcome({
           </footer>
         </section>
       </main>
-      <V3BottomNav />
+      <V3BottomNav mode="card" />
     </div>
   );
 }

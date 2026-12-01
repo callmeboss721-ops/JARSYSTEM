@@ -44,17 +44,17 @@ export default function MenuPage() {
       <main className="v3-stack v3-menu">
         <header className="v3-menu__header">
           <div className="v3-menu__header-top">
-            <Link href="/" className="v3-top-link">
-              ← หน้าแรก
-            </Link>
-            <Link href="/brand" className="v3-top-link">
-              แบรนด์
-            </Link>
-            <Link href="/card" className="v3-top-link">
-              บัตรสมาชิก
-            </Link>
+            <span className="v3-layer-kicker">JAGUAR SPK · ORDER ONLINE</span>
+            <div className="v3-topbar__actions">
+              <Link href="/cart" className="v3-top-link">
+                ตะกร้า ({count})
+              </Link>
+              <Link href="/track" className="v3-top-link">
+                ติดตาม
+              </Link>
+            </div>
           </div>
-          <h1>เมนู JAGUAR SPK</h1>
+          <h1>สั่งซื้อ JAGUAR SPK</h1>
           <p className="v3-menu__sub">
             {STORE.freeDeliveryRule} — เลือกรายการแล้วส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay}
           </p>
