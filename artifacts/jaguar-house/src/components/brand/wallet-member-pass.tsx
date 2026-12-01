@@ -440,13 +440,15 @@ export function WalletMemberPass({
               {Array.from({ length: STAMPS }, (_, idx) => {
                 const done = signedIn && !clubError && idx < filledSlots;
                 const next = signedIn && !clubError && !isReady && idx === filledSlots;
+                const isFreeSlot = idx === STAMPS - 1;
                 return (
                   <li
                     key={`${popKey}-${idx}`}
                     className={`slot${done ? " done" : next ? " next" : ""}`}
+                    data-free={isFreeSlot ? "true" : undefined}
                     data-testid={`${club === "kratom" ? "stamp" : "cannabis-stamp"}-${idx + 1}`}
                   >
-                    <span className="n">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="n">{isFreeSlot ? "FREE" : String(idx + 1)}</span>
                     <span className="sr-only">
                       ช่องที่ {idx + 1} {done ? "สะสมแล้ว" : next ? "ช่องถัดไป" : "ยังไม่สะสม"}
                     </span>

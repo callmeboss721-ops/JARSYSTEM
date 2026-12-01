@@ -560,61 +560,114 @@ a.v3-layer-sub:hover {
 
 .wallet-pass__slots-grid {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 2px 0;
 }
 
-/* Stamp artwork — crisp 10-stamp grid contrast with recessed slot wells */
+/* Circular 5x2 Stamp Grid — glowing metallic Kratom Gold / Cannabis Neon */
 .wallet-pass__slots-grid .slot {
   width: 100%;
-  height: 30px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background:
-    no-repeat center / 84% url("/assets/icons/svg/pack-2026/cards/stamp-empty.svg"),
-    var(--bg-recessed);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border: 1.5px solid var(--pass-line);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface) 45%, var(--bg-recessed));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 
 .wallet-pass__slots-grid .slot .n {
-  font-size: 0.6rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-3);
 }
 
+.wallet-pass__slots-grid .slot[data-free="true"]:not(.done) {
+  border-style: dashed;
+  border-color: var(--pass-accent);
+  background: var(--pass-soft);
+}
+
+.wallet-pass__slots-grid .slot[data-free="true"]:not(.done) .n {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--pass-accent);
+}
+
 .wallet-pass__slots-grid .slot.next {
-  border: 1px solid var(--pass-line);
-  background-color: var(--pass-soft);
+  border: 1.5px solid var(--pass-accent);
+  background: var(--pass-soft);
   animation: none;
   color: var(--pass-accent);
-  filter: drop-shadow(0 0 4px var(--pass-line));
+  box-shadow: 0 0 12px -3px var(--pass-line);
 }
 
 .wallet-pass__slots-grid .slot.next .n {
   color: var(--pass-accent);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .wallet-pass__slots-grid .slot.done {
-  border: 1px solid var(--pass-line);
-  box-shadow: none;
+  border: 1.5px solid var(--pass-accent);
   background:
-    no-repeat center / 90% url("/assets/icons/svg/pack-2026/cards/stamp-kratom-gold.svg"),
-    var(--pass-soft);
-  filter: drop-shadow(0 0 6px var(--pass-line));
+    no-repeat center / 72% url("/assets/icons/svg/pack-2026/cards/stamp-kratom-gold.svg"),
+    linear-gradient(135deg, var(--gold-2), var(--gold));
+  box-shadow: 0 0 14px -2px var(--gold-line);
 }
 
 .wallet-pass.t-cannabis .wallet-pass__slots-grid .slot.done {
   background:
-    no-repeat center / 90% url("/assets/icons/svg/pack-2026/cards/stamp-cannabis-green.svg"),
-    var(--pass-soft);
+    no-repeat center / 72% url("/assets/icons/svg/pack-2026/cards/stamp-cannabis-green.svg"),
+    linear-gradient(135deg, var(--neon), var(--jaguar-green));
+  box-shadow: 0 0 14px -2px var(--neon-line);
 }
 
 .wallet-pass__slots-grid .slot.done::after {
   display: none;
+}
+
+/* 3-Step How It Works list inside Layer 02 */
+.v3-how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg-recessed);
+  display: grid;
+  gap: 8px;
+}
+
+.v3-how-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.74rem;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.v3-how-steps__num {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--neon-soft);
+  border: 1px solid var(--neon-line);
+  color: var(--neon);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

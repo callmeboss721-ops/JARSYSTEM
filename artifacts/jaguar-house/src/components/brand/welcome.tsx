@@ -462,6 +462,21 @@ export function Welcome({
                 </small>
               </div>
             </div>
+
+            <ol className="v3-how-steps" aria-label="วิธีสะสมแต้ม">
+              <li>
+                <span className="v3-how-steps__num">1</span>
+                <span>ซื้อครบทุก ฿100 = 1 แต้ม (เศษยอดทบให้รอบถัดไปอัตโนมัติ)</span>
+              </li>
+              <li>
+                <span className="v3-how-steps__num">2</span>
+                <span>สะสมครบ 10 แต้ม กดแลกรับฟรี 1 รายการได้ทันที</span>
+              </li>
+              <li>
+                <span className="v3-how-steps__num">3</span>
+                <span>แสดง QR บนบัตรให้พนักงานสแกนยืนยันตอนรับของที่เคาน์เตอร์</span>
+              </li>
+            </ol>
           </div>
         </section>
 
