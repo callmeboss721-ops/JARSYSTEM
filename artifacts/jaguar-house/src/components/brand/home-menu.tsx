@@ -102,10 +102,34 @@ export function HomeMenu() {
 
       {count > 0 ? (
         <Link href="/cart" className="v3-menu__floating-bar" data-testid="home-floating-cart">
-          <span>
-            ตะกร้า · <strong>{count} รายการ</strong>
-          </span>
-          <strong>{total}฿ → สั่งทาง LINE</strong>
+          <div className="v3-menu__floating-top">
+            <span className="v3-menu__floating-left">
+              <V3Icon name="cart" size={18} />
+              <span>
+                ตะกร้าของคุณ · <strong>{count}</strong>
+              </span>
+            </span>
+            <span className="v3-menu__floating-right">
+              <span className="v3-menu__floating-total">฿{total.toLocaleString("th-TH")}</span>
+              <span className="v3-menu__floating-cta">สั่งซื้อ →</span>
+            </span>
+          </div>
+          <div className="v3-menu__floating-progress">
+            <div className="v3-menu__floating-progress-meta">
+              <strong>ส่งฟรี / FREE DELIVERY</strong>
+              <span>
+                {total >= 150
+                  ? "ครบ ฿150 ส่งฟรีแล้ว ✓"
+                  : `อีก ฿${150 - total} ส่งฟรี`}
+              </span>
+            </div>
+            <div className="v3-menu__floating-track">
+              <div
+                className="v3-menu__floating-fill"
+                style={{ width: `${Math.min(100, Math.round((total / 150) * 100))}%` }}
+              />
+            </div>
+          </div>
         </Link>
       ) : null}
     </div>

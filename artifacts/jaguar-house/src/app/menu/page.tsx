@@ -217,10 +217,34 @@ export default function MenuPage() {
 
       {count > 0 ? (
         <a href="#menu-cart" className="v3-menu__floating-bar" data-testid="menu-floating-cart">
-          <span>
-            ตะกร้า · <strong>{count} รายการ</strong>
-          </span>
-          <strong>{total}฿ → ดูสรุป</strong>
+          <div className="v3-menu__floating-top">
+            <span className="v3-menu__floating-left">
+              <V3Icon name="cart" size={18} />
+              <span>
+                ตะกร้า · <strong>{count} รายการ</strong>
+              </span>
+            </span>
+            <span className="v3-menu__floating-right">
+              <span className="v3-menu__floating-total">฿{total.toLocaleString("th-TH")}</span>
+              <span className="v3-menu__floating-cta">ดูสรุป →</span>
+            </span>
+          </div>
+          <div className="v3-menu__floating-progress">
+            <div className="v3-menu__floating-progress-meta">
+              <strong>ส่งฟรี / FREE DELIVERY</strong>
+              <span>
+                {total >= 150
+                  ? "ครบ ฿150 ส่งฟรีแล้ว ✓"
+                  : `อีก ฿${150 - total} ส่งฟรี`}
+              </span>
+            </div>
+            <div className="v3-menu__floating-track">
+              <div
+                className="v3-menu__floating-fill"
+                style={{ width: `${Math.min(100, Math.round((total / 150) * 100))}%` }}
+              />
+            </div>
+          </div>
         </a>
       ) : null}
 
