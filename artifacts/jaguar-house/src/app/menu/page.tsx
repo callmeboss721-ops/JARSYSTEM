@@ -1,41 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  MENU,
-  cartTotal,
-  lineTotal,
-  orderSummary,
-  promoSavings,
-} from "@/components/brand/menu-data";
+import { MENU, cartTotal, promoSavings } from "@/components/brand/menu-data";
 import { V3Icon } from "@/components/brand/v3-icon";
 import { V3BottomNav } from "@/components/brand/v3-bottom-nav";
 import { useMenuCart } from "@/components/brand/use-menu-cart";
 import { STORE } from "@/config/store";
 
-const LINE_URL = STORE.lineUrl;
-
-type MenuFilter = "all" | "kratom" | "cannabis";
+type MenuFilter = "all" | "kratom" | "cannabis" | "promo";
 
 export default function MenuPage() {
-  const { cart, change, clear, count } = useMenuCart();
+  const { cart, change, count } = useMenuCart();
   const [filter, setFilter] = useState<MenuFilter>("all");
-  const [copied, setCopied] = useState(false);
+  const [search, setSearch] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
   const total = cartTotal(cart);
   const saved = promoSavings(cart);
-  const visibleClubs: ReadonlyArray<"kratom" | "cannabis"> =
-    filter === "all" ? ["kratom", "cannabis"] : [filter];
+  const kratomBottles = useMemo(
+    () =>
+      MENU.filter((m) => m.club === "kratom").reduce(
+        (sum, m) => sum + (cart[m.id] ?? 0),
+        0,
+      ),
+    [cart],
+  );
+  const isFreeDelivery = total >= 150 || kratomBottles >= 3;
+  const freePct = isFreeDelivery
+    ? 100
+    : Math.min(100, Math.round(Math.max(total / 150, kratomBottles / 3) * 100));
 
-  async function copySummary() {
-    try {
-      await navigator.clipboard.writeText(orderSummary(cart));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopied(false);
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return MENU.filter((m) => {
+      if (filter === "kratom" && m.club !== "kratom") return false;
+      if (filter === "cannabis" && m.club !== "cannabis") return false;
+      if (filter === "promo" && m.id !== "cannabis-superboof" && m.badgeTone !== "neon") {
+        return false;
+      }
+      if (q) {
+        return (
+          m.name.toLowerCase().includes(q) ||
+          m.note.toLowerCase().includes(q) ||
+          (m.badge?.toLowerCase().includes(q) ?? false)
+        );
+      }
+      return true;
+    });
+  }, [filter, search]);
+
+  function handleAdd(id: string, delta: number, name: string) {
+    change(id, delta);
+    if (delta > 0) {
+      setToast(`เพิ่ม ${name} ลงตะกร้าแล้ว`);
+      window.setTimeout(() => setToast(null), 1600);
     }
   }
 
@@ -56,153 +76,136 @@ export default function MenuPage() {
           </div>
           <h1>สั่งซื้อ JAGUAR SPK</h1>
           <p className="v3-menu__sub">
-            {STORE.freeDeliveryRule} — เลือกรายการแล้วส่งทาง LINE {STORE.lineHandle} หรือโทร {STORE.phoneDisplay}
+            {STORE.freeDeliveryRule} — เลือกรายการแล้วส่งทาง LINE {STORE.lineHandle} หรือโทร{" "}
+            {STORE.phoneDisplay}
           </p>
-
-          <div className="v3-menu__tabs" role="tablist" aria-label="หมวดสินค้า">
-            {(
-              [
-                ["all", "ทั้งหมด"],
-                ["kratom", "KRATOM · กระท่อม"],
-                ["cannabis", "CANNABIS · กัญชา"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={filter === key}
-                className={`v3-menu__tab ${filter === key ? "is-active" : ""}`}
-                onClick={() => setFilter(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </header>
 
-        {visibleClubs.map((club) => (
-          <section
-            key={club}
-            aria-label={club === "kratom" ? "กระท่อม" : "กัญชา"}
-            className="v3-menu__section"
-          >
-            <div className="v3-menu__section-head">
-              <h2>{club === "kratom" ? "KRATOM · กระท่อม" : "CANNABIS · กัญชา"}</h2>
-              <span className="v3-menu__section-tag" data-club={club}>
-                {club === "kratom" ? "CROWN GOLD" : "JAGUAR GREEN"}
-              </span>
-            </div>
-            <ul className="v3-menu__grid">
-              {MENU.filter((m) => m.club === club).map((m) => {
-                const q = cart[m.id] ?? 0;
-                return (
-                  <li key={m.id} className="v3-menu__item" data-testid={`menu-${m.id}`}>
+        {/* Search Input */}
+        <div className="v3-order-search">
+          <span className="v3-order-search__icon" aria-hidden="true">
+            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ค้นหาเมนู เช่น แดง, บูฟ, โมชิ..."
+            aria-label="ค้นหาเมนูสินค้า"
+            className="v3-order-search__input"
+            data-testid="order-search-input"
+          />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="v3-order-search__clear"
+            >
+              เคลียร์
+            </button>
+          ) : null}
+        </div>
+
+        {/* Filter Chips */}
+        <div className="v3-order-chips" role="tablist" aria-label="หมวดสินค้า">
+          {(
+            [
+              ["all", "ทั้งหมด"],
+              ["kratom", "น้ำท่อม"],
+              ["cannabis", "ดอกกัญชา"],
+              ["promo", "โปรเด็ด"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              className={`v3-order-chip ${filter === key ? "is-active" : ""}`}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* 2-Column Product Grid */}
+        {filteredProducts.length === 0 ? (
+          <div className="v3-order-box text-center py-8 text-sm text-[var(--text-2)]">
+            ไม่พบสินค้าที่ค้นหา
+          </div>
+        ) : (
+          <ul className="v3-order-grid" aria-label="รายการสินค้า JAGUAR SPK">
+            {filteredProducts.map((m) => {
+              const q = cart[m.id] ?? 0;
+              return (
+                <li key={m.id} className="v3-order-card" data-testid={`menu-${m.id}`}>
+                  <div className="v3-order-card__media">
                     <Image
                       src={m.img}
                       alt={m.name}
-                      width={96}
-                      height={96}
-                      className="v3-menu__img"
+                      width={240}
+                      height={240}
+                      className="v3-order-card__img"
                     />
-                    <div className="v3-menu__body">
-                      <div className="v3-menu__title-row">
-                        <strong>{m.name}</strong>
-                        {m.badge ? (
-                          <span className="v3-menu__badge" data-tone={m.badgeTone ?? "gold"}>
-                            {m.badge}
-                          </span>
-                        ) : null}
-                      </div>
-                      <span>{m.note}</span>
-                      <span className="v3-menu__price">
-                        {m.price}฿ / {m.unit}
-                      </span>
-                    </div>
-                    {q === 0 ? (
-                      <button
-                        type="button"
-                        className="v3-home-menu__add"
-                        aria-label={`เพิ่ม ${m.name}`}
-                        onClick={() => change(m.id, 1)}
+                    {m.badge ? (
+                      <span
+                        className="v3-order-card__badge"
+                        data-tone={m.badgeTone ?? "gold"}
                       >
-                        + สั่ง
-                      </button>
-                    ) : (
-                      <div className="v3-menu__qty">
+                        {m.badge}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="v3-order-card__body">
+                    <h2 className="v3-order-card__title">{m.name}</h2>
+                    <p className="v3-order-card__desc">
+                      {m.note} · {m.unit}
+                    </p>
+                    <div className="v3-order-card__foot">
+                      <span className="v3-order-card__price">{m.price}฿</span>
+                      {q === 0 ? (
                         <button
                           type="button"
-                          aria-label={`ลด ${m.name}`}
-                          onClick={() => change(m.id, -1)}
-                        >
-                          −
-                        </button>
-                        <output aria-live="polite">{q}</output>
-                        <button
-                          type="button"
+                          className="v3-order-card__add"
                           aria-label={`เพิ่ม ${m.name}`}
-                          onClick={() => change(m.id, 1)}
+                          onClick={() => handleAdd(m.id, 1, m.name)}
                         >
-                          +
+                          + เพิ่ม
                         </button>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-
-        <section id="menu-cart" className="v3-menu__cart" aria-label="ตะกร้า">
-          <div className="v3-menu__cart-head">
-            <h2>ตะกร้า ({count})</h2>
-            {saved > 0 ? (
-              <span className="v3-menu__saved">ประหยัด {saved}฿ (โปร 3G ร้อย)</span>
-            ) : null}
-          </div>
-
-          {count === 0 ? (
-            <div className="v3-menu__empty">
-              <Image
-                src="/brand/ui-kit/badges/empty-cart.svg"
-                alt=""
-                aria-hidden="true"
-                width={44}
-                height={44}
-              />
-              <p>ยังไม่ได้เลือกรายการ — กดปุ่ม + สั่ง ด้านบนเพื่อเพิ่มลงตะกร้า</p>
-            </div>
-          ) : (
-            <>
-              <ul className="v3-menu__cart-list">
-                {MENU.filter((m) => cart[m.id]).map((m) => (
-                  <li key={m.id}>
-                    <span>
-                      {m.name} × {cart[m.id]} {m.unit}
-                    </span>
-                    <b>{lineTotal(m, cart[m.id]!)}฿</b>
-                  </li>
-                ))}
-              </ul>
-              <p className="v3-menu__total">รวม {total}฿</p>
-              <div className="v3-menu__actions">
-                <a href={LINE_URL} target="_blank" rel="noopener noreferrer">
-                  <V3Icon name="line" size={18} /> ส่งทาง LINE {STORE.lineHandle}
-                </a>
-                <button type="button" onClick={copySummary}>
-                  {copied ? "คัดลอกแล้ว ✓" : "คัดลอกสรุปรายการ"}
-                </button>
-                <a href={`tel:${STORE.phoneTel}`}>
-                  <V3Icon name="phone" size={18} /> โทร {STORE.phoneDisplay}
-                </a>
-                <button type="button" onClick={clear}>
-                  ล้างตะกร้า
-                </button>
-              </div>
-            </>
-          )}
-        </section>
+                      ) : (
+                        <div className="v3-order-card__stepper" role="group" aria-label={`จำนวน ${m.name}`}>
+                          <button
+                            type="button"
+                            className="v3-order-card__step-btn"
+                            aria-label={`ลด ${m.name}`}
+                            onClick={() => handleAdd(m.id, -1, m.name)}
+                          >
+                            −
+                          </button>
+                          <output className="v3-order-card__step-qty" aria-live="polite">
+                            {q}
+                          </output>
+                          <button
+                            type="button"
+                            className="v3-order-card__step-btn"
+                            aria-label={`เพิ่ม ${m.name}`}
+                            onClick={() => handleAdd(m.id, 1, m.name)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         <footer className="v3-store-footer">
           <div className="v3-store-footer__row">
@@ -216,39 +219,45 @@ export default function MenuPage() {
       </main>
 
       {count > 0 ? (
-        <a href="#menu-cart" className="v3-menu__floating-bar" data-testid="menu-floating-cart">
+        <Link href="/cart" className="v3-menu__floating-bar" data-testid="menu-floating-cart">
           <div className="v3-menu__floating-top">
             <span className="v3-menu__floating-left">
               <V3Icon name="cart" size={18} />
               <span>
                 ตะกร้า · <strong>{count} รายการ</strong>
+                {saved > 0 ? ` (ลด ${saved}฿)` : ""}
               </span>
             </span>
             <span className="v3-menu__floating-right">
               <span className="v3-menu__floating-total">฿{total.toLocaleString("th-TH")}</span>
-              <span className="v3-menu__floating-cta">ดูสรุป →</span>
+              <span className="v3-menu__floating-cta">ดูตะกร้า →</span>
             </span>
           </div>
           <div className="v3-menu__floating-progress">
             <div className="v3-menu__floating-progress-meta">
               <strong>ส่งฟรี / FREE DELIVERY</strong>
               <span>
-                {total >= 150
-                  ? "ครบ ฿150 ส่งฟรีแล้ว ✓"
-                  : `อีก ฿${150 - total} ส่งฟรี`}
+                {isFreeDelivery
+                  ? "ปลดล็อกส่งฟรีแล้ว ✓"
+                  : kratomBottles > 0 && kratomBottles < 3
+                    ? `อีก ${3 - kratomBottles} ขวด หรือ ฿${Math.max(0, 150 - total)} ส่งฟรี`
+                    : `อีก ฿${Math.max(0, 150 - total)} ส่งฟรี`}
               </span>
             </div>
             <div className="v3-menu__floating-track">
-              <div
-                className="v3-menu__floating-fill"
-                style={{ width: `${Math.min(100, Math.round((total / 150) * 100))}%` }}
-              />
+              <div className="v3-menu__floating-fill" style={{ width: `${freePct}%` }} />
             </div>
           </div>
-        </a>
+        </Link>
       ) : null}
 
-      <V3BottomNav />
+      {toast ? (
+        <div role="status" className="v3-toast">
+          {toast}
+        </div>
+      ) : null}
+
+      <V3BottomNav mode="order" />
     </div>
   );
 }
