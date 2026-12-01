@@ -314,7 +314,7 @@ router.post("/staff/product-sales", async (req, res) => {
   const data = parse(CreateStaffProductSaleBody, req.body);
   if (data.slip_path) await assertPrivateImage(data.slip_path, MAX_SALE_SLIP_BYTES);
   const sale = await createQuickSale(data);
-  req.log.info(
+  (req as Request & { log?: { info?: (...a: unknown[]) => void } }).log?.info?.(
     { operation: "product_sale_saved", saleId: sale.id, requestId: sale.request_id, itemCount: sale.items.length },
     "Product sale saved",
   );
@@ -330,7 +330,7 @@ router.post("/staff/product-sales/:id/void", async (req, res) => {
   const { id } = parse(VoidStaffProductSaleParams, req.params);
   const { reason } = parse(VoidStaffProductSaleBody, req.body);
   const sale = await voidQuickSale(id, reason);
-  req.log.info(
+  (req as Request & { log?: { info?: (...a: unknown[]) => void } }).log?.info?.(
     { operation: "product_sale_void_requested", saleId: sale.id, status: sale.status },
     "Product sale void processed",
   );
@@ -648,7 +648,12 @@ router.get("/health", async (_req, res) => {
 router.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
   const known = err instanceof LoyaltyError;
   const status = known ? err.status : 500;
-  if (status >= 500) req.log.error({ operation: "loyalty_request", status }, "Loyalty request failed");
+  if (status >= 500) {
+    (req as Request & { log?: { error?: (...a: unknown[]) => void } }).log?.error?.(
+      { operation: "loyalty_request", status },
+      "Loyalty request failed",
+    );
+  }
   if (status === 429) res.setHeader("Retry-After", "900");
   res.status(status).json({ error: known ? err.message : "เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง" });
 });

@@ -82,6 +82,7 @@
     "@thesvg/ui-react": "4.4.0",
     "@vercel/connect": "^2.9.6",
     "@workspace/api-client-react": "workspace:*",
+    "@workspace/api-server": "workspace:*",
     "@workspace/jaguar-spk-design-system": "workspace:*",
     "@zxing/browser": "0.1.5",
     "@zxing/library": "0.21.3",

@@ -462,6 +462,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/api-server':
+        specifier: workspace:*
+        version: link:../api-server
       '@workspace/jaguar-spk-design-system':
         specifier: workspace:*
         version: link:../jaguar-spk-design-system
@@ -1301,6 +1304,10 @@ importers:
         version: 0.31.11
 
   scripts:
+    dependencies:
+      '@workspace/db':
+        specifier: workspace:*
+        version: link:../lib/db
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

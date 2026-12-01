@@ -27,7 +27,14 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
-  transpilePackages: ["@workspace/api-client-react", "@workspace/jaguar-spk-design-system"],
+  transpilePackages: [
+    "@workspace/api-client-react",
+    "@workspace/api-server",
+    "@workspace/api-zod",
+    "@workspace/db",
+    "@workspace/jaguar-spk-design-system",
+  ],
+  serverExternalPackages: ["pg"],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,
