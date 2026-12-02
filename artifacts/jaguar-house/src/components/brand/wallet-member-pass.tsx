@@ -358,22 +358,12 @@ export function WalletMemberPass({
                 <span className="wallet-pass__brand">{meta.cardName}</span>
               </div>
             </div>
-            {signedIn && !clubError ? (
-              <span className="wallet-pass__status wallet-pass__status--3d" role="status">
-                <img
-                  src={
-                    isReady
-                      ? "/ui/luxury-3d-2026/status/badge-ready-to-redeem.png"
-                      : "/ui/luxury-3d-2026/status/badge-collecting.png"
-                  }
-                  alt={isReady ? "พร้อมแลกฟรี" : "กำลังสะสม"}
-                />
-              </span>
-            ) : (
-              <span className="wallet-pass__status pill" role="status">
-                {!signedIn ? "รอเข้าใช้" : "ปิดชั่วคราว"}
-              </span>
-            )}
+            <span
+              className={`wallet-pass__status pill${isReady ? " ready" : ""}`}
+              role="status"
+            >
+              {!signedIn ? "รอเข้าใช้" : clubError ? "ปิดชั่วคราว" : isReady ? "พร้อมแลกฟรี" : "กำลังสะสม"}
+            </span>
           </header>
 
           {/* Primary Wallet Strip: Points + Member Info */}
@@ -452,12 +442,10 @@ export function WalletMemberPass({
                 const next = signedIn && !clubError && !isReady && idx === filledSlots;
                 const isFreeSlot = idx === STAMPS - 1;
                 const stampSrc = done
-                  ? club === "cannabis"
-                    ? "/ui/luxury-3d-2026/stamps/stamp-leaf-neon.png"
-                    : "/ui/luxury-3d-2026/stamps/stamp-paw-neon.png"
+                  ? "/ui/street-emerald-2026/stamps/stamp-stamped-emerald.png"
                   : isFreeSlot
-                    ? "/ui/luxury-3d-2026/stamps/stamp-free-10-gold.png"
-                    : `/ui/luxury-3d-2026/stamps/stamp-0${idx + 1}-gold.png`;
+                    ? "/ui/street-emerald-2026/stamps/stamp-free-10-street.png"
+                    : `/ui/street-emerald-2026/stamps/stamp-0${idx + 1}-street.png`;
                 return (
                   <li
                     key={`${popKey}-${idx}`}
@@ -621,12 +609,12 @@ export function WalletMemberPass({
           <div className="wallet-pass__actions" role="group" aria-label="เมนูลัดประจำบัตร">
             <button
               type="button"
-              className="wallet-action-btn wallet-action-btn--3d"
+              className="wallet-action-btn"
               data-testid="card-action-scan"
               onClick={openQrModal}
             >
-              <img src="/ui/luxury-3d-2026/actions/btn-show-qr.png" alt="แสดง QR สแกนที่เคาน์เตอร์" />
-              <span className="sr-only">สแกนที่เคาน์เตอร์</span>
+              <V3Icon name="qr" size={19} />
+              <span>สแกนที่เคาน์เตอร์</span>
             </button>
             <button
               type="button"
@@ -641,22 +629,15 @@ export function WalletMemberPass({
             </button>
             <button
               type="button"
-              className="wallet-action-btn wallet-action-btn--3d"
+              className="wallet-action-btn"
               data-active={activeDrawer === "redeem"}
               data-highlight={isReady}
               aria-expanded={signedIn ? activeDrawer === "redeem" : undefined}
               data-testid="card-action-redeem"
               onClick={handleRedeemAction}
             >
-              <img
-                src={
-                  isReady
-                    ? "/ui/luxury-3d-2026/actions/btn-redeem-reward.png"
-                    : "/ui/luxury-3d-2026/actions/btn-need-10-pts.png"
-                }
-                alt={isReady ? "แลกของรางวัล" : "ต้องมี 10 แต้ม"}
-              />
-              <span className="sr-only">สิทธิ์รับของฟรี</span>
+              <V3Icon name="gift" size={19} />
+              <span>สิทธิ์รับของฟรี</span>
             </button>
           </div>
 

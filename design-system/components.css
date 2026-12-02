@@ -20,7 +20,7 @@
   /* ---------- Ambient background ---------- */
   .ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
   .ambient .blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.35;animation:drift 26s var(--ease) infinite alternate}
-  .blob-1{width:520px;height:520px;background:radial-gradient(circle,#00FF9D33,transparent 65%);top:-160px;left:-120px}
+  .blob-1{width:520px;height:520px;background:radial-gradient(circle,#10B98133,transparent 65%);top:-160px;left:-120px}
   .blob-2{width:640px;height:640px;background:radial-gradient(circle,#D4AF3722,transparent 65%);bottom:-220px;right:-160px;animation-delay:-8s}
   .blob-3{width:420px;height:420px;background:radial-gradient(circle,#00C2A833,transparent 65%);top:38%;left:52%;animation-delay:-16s}
   @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
@@ -185,7 +185,7 @@
     transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none;
   }
   @keyframes ripple{to{transform:scale(3.2);opacity:0}}
-  .btn-primary{background:linear-gradient(135deg,#00FF9D,#00D984);color:#04140C;box-shadow:0 0 0 1px rgba(0,255,157,.4),0 6px 22px rgba(0,255,157,.28)}
+  .btn-primary{background:linear-gradient(135deg,#10B981,#00D984);color:#04140C;box-shadow:0 0 0 1px rgba(0,255,157,.4),0 6px 22px rgba(0,255,157,.28)}
   .btn-primary:hover{box-shadow:0 0 0 1px rgba(0,255,157,.6),0 10px 30px rgba(0,255,157,.4);transform:translateY(-2px)}
   .btn-primary:active{transform:translateY(0) scale(.98)}
   .btn-secondary{background:var(--gold-soft);color:var(--gold-2);border-color:var(--gold-line)}
@@ -373,7 +373,7 @@
   .tab:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
   .tab-scan{
     flex:0 0 58px;height:58px;margin-top:-26px;border-radius:50%;
-    background:linear-gradient(135deg,#00FF9D,#00D984);color:#04140C;border:3px solid var(--bg);
+    background:linear-gradient(135deg,#10B981,#00D984);color:#04140C;border:3px solid var(--bg);
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 22px rgba(0,255,157,.5);
     transition:transform .2s var(--ease),box-shadow .2s;

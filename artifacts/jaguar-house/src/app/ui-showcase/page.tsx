@@ -585,12 +585,10 @@ export default function UiShowcasePage() {
                 const isNext = slotNum === stampCount + 1;
                 const isFree = slotNum === 10;
                 const stampSrc = isDone
-                  ? stampTrack === "cannabis"
-                    ? "/ui/luxury-3d-2026/stamps/stamp-leaf-neon.png"
-                    : "/ui/luxury-3d-2026/stamps/stamp-paw-neon.png"
+                  ? "/ui/street-emerald-2026/stamps/stamp-stamped-emerald.png"
                   : isFree
-                    ? "/ui/luxury-3d-2026/stamps/stamp-free-10-gold.png"
-                    : `/ui/luxury-3d-2026/stamps/stamp-0${slotNum}-gold.png`;
+                    ? "/ui/street-emerald-2026/stamps/stamp-free-10-street.png"
+                    : `/ui/street-emerald-2026/stamps/stamp-0${slotNum}-street.png`;
                 return (
                   <div
                     key={slotNum}

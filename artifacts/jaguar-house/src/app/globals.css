@@ -619,7 +619,7 @@ body {
 
 /* Counter-ready Jaguar system: near-black glass, signal green and warm metal. */
 .btn-neon, .btn-primary, .btn-redeem {
-  background: linear-gradient(110deg, #00d984, #00FF9D 62%, #b8ffd9);
+  background: linear-gradient(110deg, #00d984, #10B981 62%, #b8ffd9);
   color: #06130d;
   border-color: rgba(183,255,219,.55);
   box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 10px 24px -18px rgba(0,255,157,.7);
@@ -4567,7 +4567,7 @@ input.input, textarea.input, select.input { font-size: 16px; }
 
 /* Shared club pass: same geometry, with only the accent and mark changing. */
 .member-pass-card {
-  --pass-accent: #00FF9D;
+  --pass-accent: #10B981;
   position: relative;
   isolation: isolate;
   width: min(100%, 349px);
@@ -4820,7 +4820,7 @@ input.input, textarea.input, select.input { font-size: 16px; }
 }
 .card-member-heading .eyebrow { margin-bottom: 3px; }
 .member-pass-card {
-  --pass-accent: #00FF9D;
+  --pass-accent: #10B981;
   border: 1px solid rgba(0,255,157,.34);
   background:
     radial-gradient(ellipse at 90% 3%,rgba(0,255,157,.11),transparent 42%),
