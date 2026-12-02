@@ -111,27 +111,53 @@ export default function MenuPage() {
   return (
     <div className="v3-page">
       <main className="v3-stack v3-menu">
-        <header className="v3-menu__header">
-          <div className="v3-menu__header-top">
-            <span className="v3-layer-kicker">JAGUAR SPK · ORDER ONLINE</span>
-            <div className="v3-topbar__actions">
-              <Link href="/cart" className="v3-top-link">
+        <section className="v3-atelier-hero" aria-label="JAGUAR ATELIER Street Premium Hero">
+          <div className="v3-atelier-hero__copy">
+            <div className="v3-atelier-brand-row">
+              <Image
+                src="/ui/street-emerald-2026/brand/mascot-emerald-circle.png"
+                alt="JAGUAR SPK Mascot"
+                width={40}
+                height={40}
+                className="v3-atelier-mascot"
+              />
+              <span className="v3-woven-tag">● DROP 2026 · OPEN 24 HOURS</span>
+            </div>
+            <h1 className="v3-atelier-hero__title">
+              MIDNIGHT<br />
+              <span className="is-emerald">EMERALD</span> <span className="is-gold">STREET</span>
+            </h1>
+            <p className="v3-atelier-hero__sub">
+              ส่งด่วนโซนบางเมือง · ซอยบุญศิริ 6 – ปากน้ำ · ครบ 150฿ หรือ 3 ขวด ส่งฟรีทันที
+              ไม่ต้องสมัครสมาชิกก็สั่งได้
+            </p>
+            <div className="v3-atelier-hero__actions">
+              <a href="#street-menu" className="v3-btn-emerald">
+                เลือกเมนูเลย →
+              </a>
+              <Link href="/cart" className="v3-btn-gold-outline">
                 ตะกร้า ({count})
               </Link>
-              <Link href="/track" className="v3-top-link">
-                ติดตาม
-              </Link>
+              <a href={`tel:${STORE.phoneTel}`} className="v3-top-link">
+                {STORE.phoneDisplay}
+              </a>
             </div>
           </div>
-          <h1>สั่งซื้อ JAGUAR SPK</h1>
-          <p className="v3-menu__sub">
-            {STORE.freeDeliveryRule} — เลือกรายการแล้วส่งทาง LINE {STORE.lineHandle} หรือโทร{" "}
-            {STORE.phoneDisplay}
-          </p>
-        </header>
+
+          <div className="v3-atelier-hero__meter">
+            <span className="v3-atelier-hero__meter-label">FREE DELIVERY STATUS</span>
+            <strong className="v3-atelier-hero__meter-val">
+              {isFreeDelivery ? `ส่งฟรีแล้ว ✓ (${total}฿)` : `${total} / 150฿`}
+            </strong>
+            <div className="v3-atelier-hero__meter-track">
+              <div className="v3-atelier-hero__meter-fill" style={{ width: `${freePct}%` }} />
+            </div>
+          </div>
+        </section>
 
         {/* 1-Tap Quick Combos 150฿ Free Delivery */}
         <section
+          id="street-menu"
           className="v3-combos"
           aria-label="ชุดคอมโบส่งฟรี 150 บาท"
           data-testid="quick-combos-section"

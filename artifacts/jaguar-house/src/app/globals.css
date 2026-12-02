@@ -1,35 +1,35 @@
 @import "@workspace/jaguar-spk-design-system/styles.css";
 
 :root {
-  /* App naming aliases point to the design-system semantic tokens (Dark Streetwear Luxury). */
-  --bg: hsl(var(--background));
-  --bg-recessed: #050D08;
-  --panel: hsl(var(--card));
-  --panel-2: hsl(var(--popover));
-  --line: hsl(var(--border) / .78);
-  --line-2: hsl(var(--border));
-  --control-line: hsl(var(--input));
-  --text: hsl(var(--foreground));
-  --muted: hsl(var(--muted-foreground));
-  --silver: hsl(var(--foreground) / .84);
-  --neon: #A6FF00;
-  --neon-dim: rgba(166, 255, 0, .14);
-  --gold: #FFC400;
-  --gold-2: #FFC400;
+  /* App naming aliases point to Street Premium (2026 Editorial — JAGUAR ATELIER) tokens. */
+  --bg: #0A0B0D;
+  --bg-recessed: #07080A;
+  --panel: #131518;
+  --panel-2: #1B1E23;
+  --line: rgba(243, 239, 230, 0.14);
+  --line-2: rgba(243, 239, 230, 0.22);
+  --control-line: rgba(243, 239, 230, 0.20);
+  --text: #F3EFE6;
+  --muted: rgba(243, 239, 230, 0.62);
+  --silver: rgba(243, 239, 230, 0.84);
+  --neon: #10B981;
+  --neon-dim: rgba(16, 185, 129, 0.14);
+  --gold: #D4AF37;
+  --gold-2: #E6C766;
   --emerald: #00A651;
-  --emerald-2: #00A651;
-  --lime: #A6FF00;
-  --cyan: hsl(var(--ring));
+  --emerald-2: #10B981;
+  --lime: #10B981;
+  --cyan: #10B981;
   --danger: hsl(var(--destructive));
   --green: #00A651;
-  --glass: rgba(13, 31, 16, .78);
-  --glass-line: rgba(166, 255, 0, .24);
+  --glass: rgba(19, 21, 24, 0.88);
+  --glass-line: rgba(212, 175, 55, 0.42);
   /* Prompt + Kanit both ship full Thai glyph sets (fixes ▯▯▯ tofu on Thai labels). */
   --font-sans: var(--font-prompt), "Noto Sans Thai", sans-serif;
   --font-mono: var(--font-prompt), "Noto Sans Thai", sans-serif;
   --font-display: var(--font-kanit), var(--font-prompt), "Noto Sans Thai", sans-serif;
-  /* Bottom-nav active tab colour — Dark Streetwear Luxury Neon Green. */
-  --nav-active: #A6FF00;
+  /* Bottom-nav active tab colour — Street Premium Brushed Gold / Emerald. */
+  --nav-active: #D4AF37;
 }
 
 * { box-sizing: border-box; }
@@ -38,11 +38,13 @@ html { background: var(--bg); color-scheme: dark; }
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(850px 500px at 88% -16%, rgba(255, 196, 0, 0.085), transparent 62%),
-    radial-gradient(720px 540px at -15% 105%, rgba(0, 166, 81, 0.14), transparent 64%),
-    linear-gradient(135deg, rgba(255,255,255,.014), transparent 45%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(700px circle at 85% 0%, rgba(212, 175, 55, 0.08), transparent 60%),
+    radial-gradient(680px circle at 12% 20%, rgba(0, 166, 81, 0.18), transparent 62%),
+    linear-gradient(rgba(243, 239, 230, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 239, 230, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

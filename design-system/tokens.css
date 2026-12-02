@@ -4,28 +4,30 @@
    Source: interactive spec v3 (approved by owner)
    ============================================================ */
   :root{
-    --bg:#090D0B;
-    --bg-recessed:#050D08;
-    --surface:#0D1F10;
-    --surface-2:#102514;
-    --surface-3:#142E19;
+    --bg:#0A0B0D;
+    --bg-recessed:#07080A;
+    --surface:#131518;
+    --surface-2:#1B1E23;
+    --surface-3:#22262C;
     --jaguar-green:#00A651;
     --jaguar-green-soft:rgba(0,166,81,.16);
-    --jaguar-green-line:rgba(0,166,81,.38);
-    --neon:#A6FF00;
-    --neon-soft:rgba(166,255,0,.14);
-    --neon-line:rgba(166,255,0,.34);
-    --gold:#FFC400;
-    --gold-2:#FFC400;
-    --gold-soft:rgba(255,196,0,.14);
-    --gold-line:rgba(255,196,0,.38);
-    --text:#FFFFFF;
-    --text-2:rgba(220,232,223,.74);
-    --text-3:rgba(170,188,175,.50);
-    --line:rgba(220,235,224,.12);
+    --jaguar-green-line:rgba(0,166,81,.42);
+    --neon:#10B981;
+    --neon-soft:rgba(16,185,129,.14);
+    --neon-line:rgba(16,185,129,.42);
+    --gold:#D4AF37;
+    --gold-2:#E6C766;
+    --gold-soft:rgba(212,175,55,.10);
+    --gold-line:rgba(212,175,55,.48);
+    --text:#F3EFE6;
+    --text-2:rgba(243,239,230,.76);
+    --text-3:rgba(243,239,230,.48);
+    --line:rgba(243,239,230,.14);
     --danger:#FF5A5A;
-    --warn:#FFC400;
-    --r-lg:20px; --r-md:12px; --r-sm:8px;
+    --danger-soft:rgba(255,90,90,.12);
+    --danger-line:rgba(255,90,90,.38);
+    --warn:#D4AF37;
+    --r-lg:18px; --r-md:12px; --r-sm:8px;
     --tap:44px;
     --ease:cubic-bezier(.22,1,.36,1);
   }

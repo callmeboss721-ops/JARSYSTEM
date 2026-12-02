@@ -3913,4 +3913,198 @@ a.v3-layer-sub:hover {
   text-decoration: underline;
 }
 
+/* Street Premium (2026 Editorial — JAGUAR ATELIER) Hero */
+.v3-atelier-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  transition: border-color 0.2s var(--ease);
+}
+
+.v3-atelier-hero:hover {
+  border-color: var(--gold-line);
+}
+
+@media (min-width: 640px) {
+  .v3-atelier-hero {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 24px;
+  }
+}
+
+.v3-atelier-hero__copy {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+
+.v3-atelier-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-atelier-mascot {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid var(--gold-line);
+  flex-shrink: 0;
+}
+
+.v3-woven-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-2);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v3-atelier-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.v3-atelier-hero__title .is-emerald {
+  color: var(--jaguar-green);
+}
+
+.v3-atelier-hero__title .is-gold {
+  color: var(--gold);
+}
+
+.v3-atelier-hero__sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.v3-atelier-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.v3-btn-emerald {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--neon-line);
+  background: linear-gradient(180deg, var(--neon), var(--jaguar-green));
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 16px -4px var(--jaguar-green-line);
+  transition: transform 0.14s var(--ease), filter 0.14s var(--ease);
+}
+
+.v3-btn-emerald:hover {
+  filter: brightness(1.08);
+}
+
+.v3-btn-gold-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: transparent;
+  color: var(--gold-2);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.14s var(--ease);
+}
+
+.v3-btn-gold-outline:hover {
+  background: var(--gold-soft);
+}
+
+.v3-atelier-hero__meter {
+  flex-shrink: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+
+@media (min-width: 640px) {
+  .v3-atelier-hero__meter {
+    padding-top: 0;
+    padding-left: 18px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    text-align: right;
+  }
+}
+
+.v3-atelier-hero__meter-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.v3-atelier-hero__meter-val {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--gold-2);
+}
+
+.v3-atelier-hero__meter-track {
+  width: 168px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .v3-atelier-hero__meter-track {
+    margin-left: auto;
+  }
+}
+
+.v3-atelier-hero__meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--jaguar-green), var(--gold));
+  transition: width 0.28s var(--ease);
+}
+
+
 
