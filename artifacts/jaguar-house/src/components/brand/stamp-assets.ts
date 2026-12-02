@@ -1,15 +1,15 @@
 /**
- * Stamp coin asset resolver (Cards & UI Kit 2026).
+ * Stamp coin asset resolver (Cards & UI Kit 2026 + Flagship UI 2026).
  *
  * - Earned slots use the club-specific 3D coin (kratom = gold, cannabis = emerald).
  * - Slot 10 uses the club-specific FREE coin.
- * - Empty slots 1–9 keep the numbered Street Premium coins, because the kit's
- *   "empty" coin has the numeral "01" baked into the artwork.
+ * - Empty slots 1–9 use the Flagship numbered coins (coin-empty-01…09), which
+ *   share the same dashed-gold rim style as the kit coins.
  */
 export type StampClub = "kratom" | "cannabis";
 
 const KIT = "/ui/cards-kit-2026/coins";
-const STREET = "/ui/street-emerald-2026/stamps";
+const FLAGSHIP = "/ui/flagship-2026/coins";
 
 export const STAMP_COIN = {
   kratom: {
@@ -26,5 +26,5 @@ export const STAMP_COIN = {
 export function stampSrcFor(club: StampClub, slot: number, done: boolean): string {
   if (done) return STAMP_COIN[club].stamped;
   if (slot >= 10) return STAMP_COIN[club].free;
-  return `${STREET}/stamp-0${slot}-street.png`;
+  return `${FLAGSHIP}/coin-empty-0${slot}.png`;
 }

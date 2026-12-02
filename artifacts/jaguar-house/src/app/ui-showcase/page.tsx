@@ -58,6 +58,14 @@ const KIT_BADGES = [
   { file: "toggle-kratom-cannabis", alt: "สลับบัตรกระท่อม / กัญชา" },
   { file: "bottom-nav-5tabs", alt: "แถบเมนูล่าง 5 แท็บ" },
 ] as const;
+const FLAGSHIP_2026 = "/ui/flagship-2026";
+const FLAGSHIP_GROUPS = [
+  { title: "Nav & System", h: 52, files: ["nav_system/nav-back-home", "nav_system/nav-logout", "nav_system/nav-switch-kratom-cannabis", "nav_system/nav-bottom-dock-5tabs"] },
+  { title: "CTA", h: 64, files: ["cta/cta-order-now", "cta/cta-combo-150", "cta/cta-line-oa", "cta/cta-show-qr", "cta/cta-redeem-free", "cta/cta-add-homescreen"] },
+  { title: "Status & Live Stock", h: 40, files: ["status/badge-24h-live", "status/badge-collecting", "status/badge-vip-ready", "status/badge-redeem-10", "status/stock-best-seller", "status/stock-3g-100", "status/stock-chilled", "status/stock-free-ship"] },
+  { title: "Shipping progress", h: 72, files: ["shipping/shipping-bar-50", "shipping/shipping-bar-150-unlocked"] },
+  { title: "Cards & QR", h: 200, files: ["cards_qr/card-frame-kratom-vip", "cards_qr/card-frame-cannabis-vip", "cards_qr/qr-night-scan-overlay"] },
+] as const;
 
 const COLOR_SWATCHES = [
   {
@@ -702,6 +710,32 @@ export default function UiShowcasePage() {
                 />
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* 8c. Flagship UI 2026 */}
+        <section className="space-y-4" aria-labelledby="sec-flagship" data-testid="flagship-ui-2026">
+          <h2 id="sec-flagship" className="font-display font-bold text-xl text-[var(--neon)]">
+            8c. Flagship UI 2026
+          </h2>
+          <div className="jg-card space-y-5">
+            {FLAGSHIP_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-2">
+                <h3 className="text-xs font-bold text-[var(--text-3)]">{group.title}</h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  {group.files.map((file) => (
+                    <img
+                      key={file}
+                      src={`${FLAGSHIP_2026}/${file}.png`}
+                      alt={file.split("/")[1]}
+                      loading="lazy"
+                      className="w-auto max-w-full"
+                      style={{ height: group.h }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
