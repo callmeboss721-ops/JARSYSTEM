@@ -23,9 +23,41 @@ import {
   type JaguarGlowColor,
 } from "@/config/jaguarButtons";
 import { STORE } from "@/config/store";
+import { stampSrcFor } from "@/components/brand/stamp-assets";
 
 type DemoStateMode = "default" | "loading" | "disabled";
 type ChipId = "all" | "kratom" | "cannabis" | "promo";
+
+const CARDS_KIT_2026 = "/ui/cards-kit-2026";
+const KIT_CARD_SKINS = [
+  { src: `${CARDS_KIT_2026}/card_skins/card-kratom-gold-demo.webp`, label: "Kratom Gold · demo" },
+  { src: `${CARDS_KIT_2026}/card_skins/card-cannabis-emerald-demo.webp`, label: "Cannabis Emerald · demo" },
+  { src: `${CARDS_KIT_2026}/card_skins/card-kratom-gold-blank.webp`, label: "Kratom Gold · blank" },
+  { src: `${CARDS_KIT_2026}/card_skins/card-cannabis-emerald-blank.webp`, label: "Cannabis Emerald · blank" },
+] as const;
+const KIT_COINS = [
+  "coin-kratom-empty",
+  "coin-kratom-stamped-gold",
+  "coin-kratom-free-10",
+  "coin-cannabis-empty",
+  "coin-cannabis-stamped-emerald",
+  "coin-cannabis-free-10",
+] as const;
+const KIT_ACTIONS = [
+  { file: "action-signup-card", alt: "สมัครบัตรฟรี" },
+  { file: "action-signin-card", alt: "เปิดบัตรสมาชิก" },
+  { file: "action-show-qr", alt: "แสดง QR สแกน" },
+  { file: "action-redeem-free", alt: "แลกฟรี 1 รายการ" },
+  { file: "action-add-homescreen", alt: "เพิ่มไว้หน้าจอมือถือ" },
+  { file: "action-invite-friend", alt: "ชวนเพื่อนรับ 1 แต้ม" },
+] as const;
+const KIT_BADGES = [
+  { file: "status-collecting", alt: "กำลังสะสมแต้ม" },
+  { file: "status-ready-vip", alt: "พร้อมใช้งาน VIP" },
+  { file: "status-redeem-now", alt: "ครบ 10 แต้ม แลกฟรีเลย" },
+  { file: "toggle-kratom-cannabis", alt: "สลับบัตรกระท่อม / กัญชา" },
+  { file: "bottom-nav-5tabs", alt: "แถบเมนูล่าง 5 แท็บ" },
+] as const;
 
 const COLOR_SWATCHES = [
   {
@@ -584,11 +616,7 @@ export default function UiShowcasePage() {
                 const isDone = slotNum <= stampCount;
                 const isNext = slotNum === stampCount + 1;
                 const isFree = slotNum === 10;
-                const stampSrc = isDone
-                  ? "/ui/street-emerald-2026/stamps/stamp-stamped-emerald.png"
-                  : isFree
-                    ? "/ui/street-emerald-2026/stamps/stamp-free-10-street.png"
-                    : `/ui/street-emerald-2026/stamps/stamp-0${slotNum}-street.png`;
+                const stampSrc = stampSrcFor(stampTrack, slotNum, isDone);
                 return (
                   <div
                     key={slotNum}
@@ -612,6 +640,67 @@ export default function UiShowcasePage() {
               <span className="text-xs text-[var(--text-3)]">
                 ช่องที่ 10 แสดงป้าย FREE พร้อมเอฟเฟกต์เรืองแสงเมื่อสะสมครบ
               </span>
+            </div>
+          </div>
+        </section>
+
+        {/* 8b. Cards & UI Kit 2026 */}
+        <section className="space-y-4" aria-labelledby="sec-cards-kit" data-testid="cards-kit-2026">
+          <h2 id="sec-cards-kit" className="font-display font-bold text-xl text-[var(--neon)]">
+            8b. Cards &amp; UI Kit 2026
+          </h2>
+          <div className="jg-card space-y-5">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {KIT_CARD_SKINS.map((skin) => (
+                <figure key={skin.src} className="space-y-1.5">
+                  <img
+                    src={skin.src}
+                    alt={`สกินบัตรสมาชิก ${skin.label}`}
+                    width={1024}
+                    height={600}
+                    loading="lazy"
+                    className="w-full h-auto rounded-2xl"
+                  />
+                  <figcaption className="text-xs text-[var(--text-3)]">{skin.label}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {KIT_COINS.map((coin) => (
+                <img
+                  key={coin}
+                  src={`${CARDS_KIT_2026}/coins/${coin}.png`}
+                  alt={coin}
+                  width={72}
+                  height={72}
+                  loading="lazy"
+                />
+              ))}
+            </div>
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+              {KIT_ACTIONS.map((a) => (
+                <img
+                  key={a.file}
+                  src={`${CARDS_KIT_2026}/actions/${a.file}.png`}
+                  alt={a.alt}
+                  width={420}
+                  height={108}
+                  loading="lazy"
+                  className="w-full max-w-[420px] h-auto"
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {KIT_BADGES.map((b) => (
+                <img
+                  key={b.file}
+                  src={`${CARDS_KIT_2026}/badges_nav/${b.file}.png`}
+                  alt={b.alt}
+                  loading="lazy"
+                  className="h-auto max-w-full"
+                  style={{ maxHeight: b.file === "bottom-nav-5tabs" ? 96 : 52 }}
+                />
+              ))}
             </div>
           </div>
         </section>

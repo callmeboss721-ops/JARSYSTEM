@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useQueryClient } from "@tanstack/react-query";
 import { STAMPS } from "./loyalty-card";
+import { stampSrcFor } from "./stamp-assets";
 import { LoginForm, RegisterForm, type AuthClub } from "./auth-forms";
 import { V3Icon } from "./v3-icon";
 import {
@@ -441,11 +442,7 @@ export function WalletMemberPass({
                 const done = signedIn && !clubError && idx < filledSlots;
                 const next = signedIn && !clubError && !isReady && idx === filledSlots;
                 const isFreeSlot = idx === STAMPS - 1;
-                const stampSrc = done
-                  ? "/ui/street-emerald-2026/stamps/stamp-stamped-emerald.png"
-                  : isFreeSlot
-                    ? "/ui/street-emerald-2026/stamps/stamp-free-10-street.png"
-                    : `/ui/street-emerald-2026/stamps/stamp-0${idx + 1}-street.png`;
+                const stampSrc = stampSrcFor(club, idx + 1, done);
                 return (
                   <li
                     key={`${popKey}-${idx}`}
