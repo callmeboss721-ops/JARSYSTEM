@@ -31,11 +31,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   manifest: "/manifest.webmanifest",
   title: {
-    default: "JAGUAR SPK — บัตรสมาชิกดิจิทัล | 97/56 ซอยบุญศิริ 6",
+    default: "JAGUAR SPK | เครื่องดื่มสมุนไพรสูตรเข้มข้น สมุทรปราการ เปิด 24 ชม.",
     template: "%s | JAGUAR SPK",
   },
   description:
-    "JAGUAR SPK ที่ 97/56 ซอยบุญศิริ 6 สมุทรปราการ เปิด 24 ชั่วโมง โทร 0996125914 พร้อมบัตรสมาชิกดิจิทัลสะสมแต้มบนมือถือ",
+    "JAGUAR SPK ร้านเครื่องดื่มสมุนไพร 3 สูตรเด็ด ขวด 1 ลิตร ซอยบุญศิริ 6 บางเมือง ปากน้ำ สมุทรปราการ เปิดบริการ 24 ชั่วโมง จัดส่งด่วนและสะสมแต้มออนไลน์",
+  keywords: [
+    "JAGUAR SPK",
+    "เครื่องดื่มสมุนไพร สมุทรปราการ",
+    "น้ำสมุนไพร ปากน้ำ",
+    "ซอยบุญศิริ 6",
+    "ส่งเครื่องดื่ม 24 ชั่วโมง สมุทรปราการ",
+    "บางเมือง",
+  ],
   icons: {
     icon: [
       { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -44,9 +52,11 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
-    title: "JAGUAR SPK — บัตรสมาชิกดิจิทัล",
+    title: "JAGUAR SPK | เครื่องดื่มสมุนไพร เปิด 24 ชม. สมุทรปราการ",
     description:
-      "JAGUAR SPK ที่ 97/56 ซอยบุญศิริ 6 เปิด 24 ชั่วโมง โทร 0996125914 พร้อมบัตรสมาชิกดิจิทัล",
+      "อร่อยถึงที่ พรีเมี่ยมทุกหยด ส่งด่วนโซนบางเมือง ซอยบุญศิริ 6 ปากน้ำ ตลอด 24 ชั่วโมง",
+    url: "https://jarsystem.vercel.app/",
+    siteName: "JAGUAR SPK",
     locale: "th_TH",
     type: "website",
     images: [
@@ -54,15 +64,15 @@ export const metadata: Metadata = {
         url: "/brand/og-share-2026.jpg",
         width: 1200,
         height: 630,
-        alt: "JAGUAR SPK — บัตรสมาชิกดิจิทัล",
+        alt: "JAGUAR SPK | เครื่องดื่มสมุนไพร เปิด 24 ชม. สมุทรปราการ",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "JAGUAR SPK — บัตรสมาชิกดิจิทัล",
+    title: "JAGUAR SPK | เครื่องดื่มสมุนไพร เปิด 24 ชม. สมุทรปราการ",
     description:
-      "JAGUAR SPK ที่ 97/56 ซอยบุญศิริ 6 เปิด 24 ชั่วโมง โทร 0996125914 พร้อมบัตรสมาชิกดิจิทัล",
+      "อร่อยถึงที่ พรีเมี่ยมทุกหยด ส่งด่วนโซนบางเมือง ซอยบุญศิริ 6 ปากน้ำ ตลอด 24 ชั่วโมง",
     images: ["/brand/og-share-2026.jpg"],
   },
 };
@@ -71,6 +81,47 @@ export const viewport: Viewport = {
   themeColor: tokens.color.brandId2026.background,
   width: "device-width",
   initialScale: 1,
+};
+
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "JAGUAR SPK",
+  description:
+    "ร้านเครื่องดื่มสมุนไพรสูตรเข้มข้น เปิดบริการ 24 ชั่วโมง พิกัดซอยบุญศิริ 6 สมุทรปราการ พร้อมบริการจัดส่งในพื้นที่บางเมืองและปากน้ำ",
+  url: "https://jarsystem.vercel.app/",
+  telephone: "+66996125914",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "97/56 ซอยบุญศิริ 6 ต.บางเมือง",
+    addressLocality: "อ.เมืองสมุทรปราการ",
+    addressRegion: "สมุทรปราการ",
+    addressCountry: "TH",
+  },
+  areaServed: [
+    "ซอยบุญศิริ 6",
+    "บางเมือง",
+    "ปากน้ำ",
+    "สมุทรปราการ",
+    "สำโรง",
+  ],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "00:00",
+      closes: "23:59",
+    },
+  ],
+  sameAs: ["https://line.me/R/ti/p/@880beqva"],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -82,6 +133,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>
