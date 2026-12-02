@@ -584,13 +584,20 @@ export default function UiShowcasePage() {
                 const isDone = slotNum <= stampCount;
                 const isNext = slotNum === stampCount + 1;
                 const isFree = slotNum === 10;
+                const stampSrc = isDone
+                  ? stampTrack === "cannabis"
+                    ? "/ui/luxury-3d-2026/stamps/stamp-leaf-neon.png"
+                    : "/ui/luxury-3d-2026/stamps/stamp-paw-neon.png"
+                  : isFree
+                    ? "/ui/luxury-3d-2026/stamps/stamp-free-10-gold.png"
+                    : `/ui/luxury-3d-2026/stamps/stamp-0${slotNum}-gold.png`;
                 return (
                   <div
                     key={slotNum}
-                    className={`slot ${isDone ? "done" : ""} ${isNext ? "next" : ""}`}
+                    className={`slot is-3d ${isDone ? "done" : ""} ${isNext ? "next" : ""}`}
                     data-free={isFree ? "true" : undefined}
                   >
-                    <span className="n">{isFree ? "FREE" : slotNum}</span>
+                    <img src={stampSrc} alt={isFree ? "FREE แถมฟรี 1" : `ช่องที่ ${slotNum}`} />
                   </div>
                 );
               })}

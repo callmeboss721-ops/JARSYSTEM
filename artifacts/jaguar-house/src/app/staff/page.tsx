@@ -13,6 +13,7 @@ import { Skeleton } from "@workspace/jaguar-spk-design-system/components/ui/skel
 import { PinPad } from "@/components/brand/pin-pad";
 import { StaffBanking } from "@/components/brand/banking";
 import { StaffProductSales } from "@/components/brand/product-sales";
+import { MenuStockPanel } from "@/components/brand/menu-stock-panel";
 import { playStaffSuccessSound, primeStaffSuccessSound, readStaffSoundPreference, saveStaffSoundPreference } from "@/components/brand/staff-feedback";
 import { STAMPS } from "@/components/brand/loyalty-card";
 import { STAFF, api, bundlePrice, cleanCode, clearScope, codePattern, errorText, formulaLabels, isBottleCount, json, statusOf, type Formula, type MemberCardData, type RedemptionData } from "@/components/brand/loyalty-api";
@@ -35,8 +36,8 @@ import {
   useListStaffSales,
 } from "@workspace/api-client-react";
 
-type Tab = "counter" | "product-sales" | "members" | "open" | "banking" | "settings";
-const TABS: [Tab, string, BrandIconName][] = [["counter", "ขาย / แลก", "lightning"], ["members", "สมาชิก", "members"], ["open", "เปิดบัญชี", "add"], ["banking", "บัญชี / โอน", "banking"], ["settings", "ตั้งค่า PIN", "security"]];
+type Tab = "counter" | "product-sales" | "live-stock" | "members" | "open" | "banking" | "settings";
+const TABS: [Tab, string, BrandIconName][] = [["counter", "ขาย / แลก", "lightning"], ["live-stock", "สต็อกสด", "products"], ["members", "สมาชิก", "members"], ["open", "เปิดบัญชี", "add"], ["banking", "บัญชี / โอน", "banking"], ["settings", "ตั้งค่า PIN", "security"]];
 const formulaShort: Record<Formula, string> = { red: "แดง · Original", silver: "ฟ้า · Refresh", gold: "ทอง · Premium" };
 
 export default function StaffPage() {
@@ -974,6 +975,7 @@ export default function StaffPage() {
         </div>}
 
         {tab === "product-sales" && <StaffProductSales />}
+        {tab === "live-stock" && <MenuStockPanel />}
 
         {tab === "members" && <section className="panel p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold mb-4">สมาชิกทั้งหมด</h2>

@@ -358,12 +358,22 @@ export function WalletMemberPass({
                 <span className="wallet-pass__brand">{meta.cardName}</span>
               </div>
             </div>
-            <span
-              className={`wallet-pass__status pill${isReady ? " ready" : ""}`}
-              role="status"
-            >
-              {!signedIn ? "รอเข้าใช้" : clubError ? "ปิดชั่วคราว" : isReady ? "พร้อมแลกฟรี" : "กำลังสะสม"}
-            </span>
+            {signedIn && !clubError ? (
+              <span className="wallet-pass__status wallet-pass__status--3d" role="status">
+                <img
+                  src={
+                    isReady
+                      ? "/ui/luxury-3d-2026/status/badge-ready-to-redeem.png"
+                      : "/ui/luxury-3d-2026/status/badge-collecting.png"
+                  }
+                  alt={isReady ? "พร้อมแลกฟรี" : "กำลังสะสม"}
+                />
+              </span>
+            ) : (
+              <span className="wallet-pass__status pill" role="status">
+                {!signedIn ? "รอเข้าใช้" : "ปิดชั่วคราว"}
+              </span>
+            )}
           </header>
 
           {/* Primary Wallet Strip: Points + Member Info */}
@@ -441,14 +451,21 @@ export function WalletMemberPass({
                 const done = signedIn && !clubError && idx < filledSlots;
                 const next = signedIn && !clubError && !isReady && idx === filledSlots;
                 const isFreeSlot = idx === STAMPS - 1;
+                const stampSrc = done
+                  ? club === "cannabis"
+                    ? "/ui/luxury-3d-2026/stamps/stamp-leaf-neon.png"
+                    : "/ui/luxury-3d-2026/stamps/stamp-paw-neon.png"
+                  : isFreeSlot
+                    ? "/ui/luxury-3d-2026/stamps/stamp-free-10-gold.png"
+                    : `/ui/luxury-3d-2026/stamps/stamp-0${idx + 1}-gold.png`;
                 return (
                   <li
                     key={`${popKey}-${idx}`}
-                    className={`slot${done ? " done" : next ? " next" : ""}`}
+                    className={`slot is-3d${done ? " done" : next ? " next" : ""}`}
                     data-free={isFreeSlot ? "true" : undefined}
                     data-testid={`${club === "kratom" ? "stamp" : "cannabis-stamp"}-${idx + 1}`}
                   >
-                    <span className="n">{isFreeSlot ? "FREE" : String(idx + 1)}</span>
+                    <img src={stampSrc} alt="" aria-hidden="true" loading="eager" />
                     <span className="sr-only">
                       ช่องที่ {idx + 1} {done ? "สะสมแล้ว" : next ? "ช่องถัดไป" : "ยังไม่สะสม"}
                     </span>
@@ -604,12 +621,12 @@ export function WalletMemberPass({
           <div className="wallet-pass__actions" role="group" aria-label="เมนูลัดประจำบัตร">
             <button
               type="button"
-              className="wallet-action-btn"
+              className="wallet-action-btn wallet-action-btn--3d"
               data-testid="card-action-scan"
               onClick={openQrModal}
             >
-              <V3Icon name="qr" size={19} />
-              <span>สแกนที่เคาน์เตอร์</span>
+              <img src="/ui/luxury-3d-2026/actions/btn-show-qr.png" alt="แสดง QR สแกนที่เคาน์เตอร์" />
+              <span className="sr-only">สแกนที่เคาน์เตอร์</span>
             </button>
             <button
               type="button"
@@ -624,15 +641,22 @@ export function WalletMemberPass({
             </button>
             <button
               type="button"
-              className="wallet-action-btn"
+              className="wallet-action-btn wallet-action-btn--3d"
               data-active={activeDrawer === "redeem"}
               data-highlight={isReady}
               aria-expanded={signedIn ? activeDrawer === "redeem" : undefined}
               data-testid="card-action-redeem"
               onClick={handleRedeemAction}
             >
-              <V3Icon name="gift" size={19} />
-              <span>สิทธิ์รับของฟรี</span>
+              <img
+                src={
+                  isReady
+                    ? "/ui/luxury-3d-2026/actions/btn-redeem-reward.png"
+                    : "/ui/luxury-3d-2026/actions/btn-need-10-pts.png"
+                }
+                alt={isReady ? "แลกของรางวัล" : "ต้องมี 10 แต้ม"}
+              />
+              <span className="sr-only">สิทธิ์รับของฟรี</span>
             </button>
           </div>
 

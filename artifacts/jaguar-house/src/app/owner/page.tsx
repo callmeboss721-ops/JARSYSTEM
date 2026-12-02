@@ -11,6 +11,7 @@ import { PublicPoster } from "@/components/brand/shop-tools";
 import { OwnerBanking } from "@/components/brand/banking";
 import { OwnerProducts } from "@/components/brand/owner-products";
 import { OwnerProductSales } from "@/components/brand/product-sales";
+import { MenuStockPanel } from "@/components/brand/menu-stock-panel";
 import { OWNER, api, clearScope, statusOf, isWholeBaht, cleanCode, codePattern, errorText, formulaLabels, json, type MemberCardData, type RedemptionData, type RewardData } from "@/components/brand/loyalty-api";
 import { buildOwnerActivityCsv, buildOwnerSalesCsv, downloadCsvFile } from "@/components/brand/owner-reports-csv";
 import { getGetOwnerSecurityQueryKey, getGetOwnerSummaryQueryKey, getGetOwnerAuditLogQueryKey, useGetOwnerSecurity, useUpdateCannabisPointsFeature, useGetOwnerSummary, useGetOwnerAuditLog, useListOwnerMemberHistory, type ListOwnerMemberHistoryParams, type OwnerAuditEntry } from "@workspace/api-client-react";
@@ -19,10 +20,11 @@ import { Label } from "@workspace/jaguar-spk-design-system/components/ui/label";
 import { Textarea } from "@workspace/jaguar-spk-design-system/components/ui/textarea";
 import { BrandV4Icon } from "@workspace/jaguar-spk-design-system/components/ui/brand-v4-icon";
 
-type View="reports"|"product-sales"|"members"|"rewards"|"products"|"pending"|"banking"|"security"|"poster";
+type View="reports"|"product-sales"|"live-stock"|"members"|"rewards"|"products"|"pending"|"banking"|"security"|"poster";
 const tabs:{id:View;label:string;icon:BrandIconName}[]=[
   {id:"reports",label:"ยอดขาย",icon:"dashboard"},
   {id:"product-sales",label:"ขายสินค้าทั่วไป",icon:"products"},
+  {id:"live-stock",label:"สต็อกหน้าร้าน",icon:"products"},
   {id:"members",label:"สมาชิก",icon:"members"},
   {id:"rewards",label:"รางวัล",icon:"rewards"},
   {id:"products",label:"สินค้า",icon:"products"},
@@ -177,6 +179,7 @@ export default function OwnerPage(){
     {view==="banking"&&<OwnerBanking/>}
     {view==="products"&&<OwnerProducts/>}
      {view==="product-sales"&&<OwnerProductSales/>}
+     {view==="live-stock"&&<MenuStockPanel/>}
     </div>}
   </main>
   {auth && (

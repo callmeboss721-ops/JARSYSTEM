@@ -634,6 +634,94 @@ a.v3-layer-sub:hover {
   display: none;
 }
 
+/* Luxury 3D UI Pack 2026 — PNG Stamps, Badges, Actions & Card Bottom Nav */
+.wallet-pass__slots-grid .slot.is-3d {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.wallet-pass__slots-grid .slot.is-3d img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.2s var(--ease), filter 0.2s var(--ease);
+}
+
+.wallet-pass__slots-grid .slot.is-3d.done img {
+  filter: drop-shadow(0 0 8px var(--neon-line));
+}
+
+.wallet-pass__slots-grid .slot.is-3d.next img {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 8px var(--pass-line));
+}
+
+.wallet-pass__status--3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.wallet-pass__status--3d img {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.wallet-action-btn--3d {
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wallet-action-btn--3d img {
+  width: 100%;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.16s var(--ease), filter 0.16s var(--ease);
+}
+
+.wallet-action-btn--3d:hover img {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.wallet-action-btn--3d:active img {
+  transform: scale(0.96);
+}
+
+.v3-bottom-nav[data-mode="card"] a.is-3d-tab {
+  padding: 4px 2px;
+  gap: 0;
+}
+
+.v3-bottom-nav[data-mode="card"] a.is-3d-tab img {
+  width: 100%;
+  max-width: 106px;
+  height: 52px;
+  object-fit: contain;
+  display: block;
+  opacity: 0.72;
+  transition: transform 0.18s var(--ease), opacity 0.18s var(--ease), filter 0.18s var(--ease);
+}
+
+.v3-bottom-nav[data-mode="card"] a.is-3d-tab[aria-current="page"] img {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.04);
+  filter: drop-shadow(0 4px 10px var(--neon-soft));
+}
+
 /* 3-Step How It Works list inside Layer 02 */
 .v3-how-steps {
   list-style: none;
@@ -3419,7 +3507,8 @@ a.v3-layer-sub:hover {
   font-family: var(--font-mono);
 }
 
-.v3-toast {
+.v3-toast,
+.v3-order-toast {
   position: fixed;
   bottom: calc(64px + 18px + env(safe-area-inset-bottom, 0px));
   left: 50%;
@@ -3437,4 +3526,391 @@ a.v3-layer-sub:hover {
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* 1-Tap Quick Combos 150฿ Free Delivery */
+.v3-combos {
+  display: grid;
+  gap: 10px;
+}
+
+.v3-combos__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-combos__head h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.v3-combos__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .v3-combos__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.v3-combo-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--neon-line);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+}
+
+.v3-combo-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.v3-combo-free-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--neon-soft);
+  border: 1px solid var(--neon-line);
+  color: var(--neon);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.v3-combo-card__price {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--gold-2);
+}
+
+.v3-combo-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.v3-combo-card p {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.v3-combo-flavors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v3-combo-flavor {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v3-combo-flavor.is-active {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-2);
+}
+
+.v3-combo-flavor:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v3-combo-card__btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, var(--neon), var(--jaguar-green));
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease), filter 0.14s var(--ease);
+}
+
+.v3-combo-card__btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.v3-combo-card__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.v3-combo-card__btn:disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
+  border: 1px solid var(--line);
+  cursor: not-allowed;
+}
+
+/* Live Stock Badges on Product Cards */
+.v3-stock-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+}
+
+.v3-stock-badge[data-status="in_stock"] {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  border: 1px solid var(--neon-line);
+  color: var(--neon);
+}
+
+.v3-stock-badge[data-status="low_stock"] {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-2);
+}
+
+.v3-stock-badge[data-status="out_of_stock"] {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--danger-line);
+  color: var(--danger);
+}
+
+.v3-order-card.is-out-of-stock {
+  opacity: 0.64;
+}
+
+.v3-order-card.is-out-of-stock .v3-order-card__img {
+  filter: grayscale(0.75);
+}
+
+.v3-order-card__add--disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
+  border: 1px solid var(--line);
+  cursor: not-allowed;
+  font-size: 0.72rem;
+}
+
+/* Floating Cart Bar Smart Upsell & Emerald 100% Free Delivery Fill */
+.v3-menu__floating-link {
+  display: grid;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.v3-floating-upsell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-soft);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-2);
+}
+
+.v3-floating-upsell__btn {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--neon);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.v3-menu__floating-fill[data-complete="true"] {
+  background: linear-gradient(90deg, var(--jaguar-green), var(--neon));
+  box-shadow: 0 0 12px var(--neon-soft);
+}
+
+/* Staff & Owner Live Stock Control Panel */
+.v3-stock-panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.v3-stock-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-stock-panel__head h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.v3-stock-panel__head p {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.v3-stock-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.v3-stock-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.v3-stock-panel__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.v3-stock-panel__thumb {
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.v3-stock-panel__meta {
+  display: grid;
+  gap: 2px;
+}
+
+.v3-stock-panel__meta strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.v3-stock-panel__meta span {
+  font-size: 0.74rem;
+  color: var(--text-3);
+}
+
+.v3-stock-panel__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.v3-stock-panel__btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+}
+
+.v3-stock-panel__btn[data-active="true"][data-status="in_stock"] {
+  background: var(--neon-soft);
+  border-color: var(--neon-line);
+  color: var(--neon);
+}
+
+.v3-stock-panel__btn[data-active="true"][data-status="low_stock"] {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--gold-2);
+}
+
+.v3-stock-panel__btn[data-active="true"][data-status="out_of_stock"] {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+/* Compliance 20+ Footer */
+.v3-compliance-footer {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.v3-compliance-footer__info {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.v3-compliance-footer__links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.v3-compliance-footer__link {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--neon);
+  text-decoration: underline;
+}
+
 

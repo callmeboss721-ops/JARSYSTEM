@@ -61,7 +61,18 @@ export function useMenuCart() {
     writeCart(next);
   }, []);
 
+  const addMany = useCallback((items: Record<string, number>) => {
+    const current = readCart();
+    const next = { ...current };
+    for (const [id, delta] of Object.entries(items)) {
+      if (!Number.isFinite(delta) || delta <= 0) continue;
+      const q = Math.max(0, Math.min(99, (next[id] ?? 0) + Math.floor(delta)));
+      if (q > 0) next[id] = q;
+    }
+    writeCart(next);
+  }, []);
+
   const clear = useCallback(() => writeCart({}), []);
 
-  return { cart, change, clear, count: cartCount(cart) };
+  return { cart, change, addMany, clear, count: cartCount(cart) };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { V3BottomNav } from "@/components/brand/v3-bottom-nav";
 import { V3Icon } from "@/components/brand/v3-icon";
+import { ComplianceFooter } from "@/components/brand/compliance-footer";
 import { STORE } from "@/config/store";
 
 export const metadata: Metadata = {
@@ -57,11 +58,9 @@ export default function TrackPage() {
             <span>โทร {STORE.phoneDisplay}</span>
           </a>
         </div>
-        <p className="v3-home-menu__note">
-          {STORE.address} · {STORE.hours}
-        </p>
+        <ComplianceFooter />
       </main>
-      <V3BottomNav />
+      <V3BottomNav mode="order" />
     </div>
   );
 }

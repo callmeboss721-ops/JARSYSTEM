@@ -11,12 +11,15 @@ import {
   promoSavings,
 } from "@/components/brand/menu-data";
 import { useMenuCart } from "@/components/brand/use-menu-cart";
+import { useMenuStock } from "@/components/brand/use-menu-stock";
 import { V3BottomNav } from "@/components/brand/v3-bottom-nav";
 import { V3Icon } from "@/components/brand/v3-icon";
+import { ComplianceFooter } from "@/components/brand/compliance-footer";
 import { STORE } from "@/config/store";
 
 export default function CartPage() {
   const { cart, change, clear, count } = useMenuCart();
+  const { getStatus } = useMenuStock();
   const [copied, setCopied] = useState(false);
 
   const total = cartTotal(cart);
@@ -36,7 +39,15 @@ export default function CartPage() {
     : Math.min(100, Math.round(Math.max(total / 150, kratomBottles / 3) * 100));
   const estPoints = Math.floor(total / 100);
   const needBaht = Math.max(0, 150 - total);
-  const needBottles = Math.max(0, 3 - kratomBottles);
+  const showSmartUpsell = !isFreeDelivery && total >= 50 && total < 150;
+
+  const upsellTarget = useMemo(() => {
+    return (
+      MENU.find((m) => m.id === "kratom-red" && getStatus(m.id) !== "out_of_stock") ??
+      MENU.find((m) => m.club === "kratom" && getStatus(m.id) !== "out_of_stock") ??
+      null
+    );
+  }, [getStatus]);
 
   async function copySummary() {
     try {
@@ -93,57 +104,69 @@ export default function CartPage() {
             </div>
           ) : (
             <ul className="v3-menu__grid">
-              {items.map((m) => (
-                <li key={m.id} className="v3-menu__item">
-                  <Image
-                    src={m.img}
-                    alt={m.name}
-                    width={72}
-                    height={72}
-                    className="v3-menu__img"
-                  />
-                  <div className="v3-menu__body">
-                    <strong>{m.name}</strong>
-                    <span>
-                      {m.price}฿ / {m.unit}
-                    </span>
-                    <span className="v3-menu__price">{lineTotal(m, cart[m.id]!)}฿</span>
-                  </div>
-                  <div className="v3-menu__qty">
-                    <button
-                      type="button"
-                      aria-label={`ลด ${m.name}`}
-                      onClick={() => change(m.id, -1)}
-                    >
-                      −
-                    </button>
-                    <output aria-live="polite">{cart[m.id]}</output>
-                    <button
-                      type="button"
-                      aria-label={`เพิ่ม ${m.name}`}
-                      onClick={() => change(m.id, 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-                </li>
-              ))}
+              {items.map((m) => {
+                const isOut = getStatus(m.id) === "out_of_stock";
+                return (
+                  <li key={m.id} className="v3-menu__item">
+                    <Image
+                      src={m.img}
+                      alt={m.name}
+                      width={72}
+                      height={72}
+                      className="v3-menu__img"
+                    />
+                    <div className="v3-menu__body">
+                      <strong>{m.name}</strong>
+                      <span>
+                        {m.price}฿ / {m.unit}
+                      </span>
+                      <span className="v3-menu__price">{lineTotal(m, cart[m.id]!)}฿</span>
+                    </div>
+                    <div className="v3-menu__qty">
+                      <button
+                        type="button"
+                        aria-label={`ลด ${m.name}`}
+                        onClick={() => change(m.id, -1)}
+                      >
+                        −
+                      </button>
+                      <output aria-live="polite">{cart[m.id]}</output>
+                      <button
+                        type="button"
+                        disabled={isOut}
+                        aria-label={`เพิ่ม ${m.name}`}
+                        onClick={() => change(m.id, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
 
         {/* Free Delivery Progress */}
-        <section className="v3-order-box" aria-label="สถานะส่งฟรี">
+        <section
+          className="v3-order-box"
+          aria-label="สถานะส่งฟรี"
+          data-complete={isFreeDelivery ? "true" : "false"}
+        >
           <div className="v3-menu__floating-progress-meta">
             <strong>
               {isFreeDelivery
-                ? "ปลดล็อกส่งฟรีแล้ว ✓"
+                ? "ครบ 150฿ ส่งฟรีแล้ว! ✓ (ประหยัดค่าส่ง)"
                 : `สถานะส่งฟรี ${total} / 150฿`}
             </strong>
             <span>{kratomBottles} / 3 ขวด</span>
           </div>
           <div className="v3-menu__floating-track">
-            <div className="v3-menu__floating-fill" style={{ width: `${freePct}%` }} />
+            <div
+              className="v3-menu__floating-fill"
+              data-complete={isFreeDelivery ? "true" : "false"}
+              style={{ width: `${freePct}%` }}
+            />
           </div>
           <p className="text-xs text-[var(--text-3)] m-0">
             {isFreeDelivery
@@ -152,23 +175,27 @@ export default function CartPage() {
           </p>
         </section>
 
-        {/* Smart Upsell when close to free delivery */}
-        {!isFreeDelivery && count > 0 ? (
-          <section className="v3-order-upsell" aria-label="แนะนำเพิ่มเพื่อส่งฟรี">
+        {/* Smart Upsell when subtotal is 50฿–149฿ */}
+        {showSmartUpsell && upsellTarget ? (
+          <section
+            className="v3-order-upsell"
+            aria-label="แนะนำเพิ่มเพื่อส่งฟรี"
+            data-testid="cart-smart-upsell"
+          >
             <div>
-              <p className="text-xs font-bold text-[var(--neon)] m-0">ใกล้ส่งฟรีแล้ว!</p>
+              <p className="text-xs font-bold text-[var(--neon)] m-0">
+                ขาดอีก {needBaht}฿ ส่งฟรี!
+              </p>
               <p className="text-xs text-[var(--text-2)] m-0 mt-0.5">
-                {needBottles > 0 && needBottles <= 2
-                  ? `เพิ่มน้ำท่อมอีก ${needBottles} ขวด ส่งฟรีทันที`
-                  : `เพิ่มอีก ${needBaht}฿ ส่งฟรีทันที`}
+                กดเติมครบ 150฿ ได้ในแตะเดียว ประหยัดค่าส่งทันที
               </p>
             </div>
             <button
               type="button"
               className="v3-order-card__add"
-              onClick={() => change("kratom-red", 1)}
+              onClick={() => change(upsellTarget.id, 1)}
             >
-              + เพิ่มสูตรแดง
+              + เพิ่มน้ำท่อม{upsellTarget.name} {upsellTarget.price}฿
             </button>
           </section>
         ) : null}
@@ -221,15 +248,7 @@ export default function CartPage() {
           </section>
         ) : null}
 
-        <footer className="v3-store-footer">
-          <div className="v3-store-footer__row">
-            <span>JAGUAR SPK · {STORE.address}</span>
-            <span>{STORE.hours}</span>
-          </div>
-          <p className="v3-store-footer__compliance">
-            20+ เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป · ไม่จำหน่ายให้เยาวชน สตรีมีครรภ์ และสตรีให้นมบุตร
-          </p>
-        </footer>
+        <ComplianceFooter />
       </main>
       <V3BottomNav mode="order" />
     </div>

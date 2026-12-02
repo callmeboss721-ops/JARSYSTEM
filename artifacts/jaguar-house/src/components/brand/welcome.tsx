@@ -547,16 +547,21 @@ export function Welcome({
             </div>
           </div>
 
-          <footer className="v3-store-footer">
+          <footer className="v3-store-footer v3-compliance-footer" data-testid="compliance-footer">
+            <p className="v3-compliance-footer__info">
+              JAGUAR SPK • 97/56 ซอยบุญศิริ 6 สมุทรปราการ • เปิดบริการ 24 ชั่วโมง • โทร 099-612-5914 •
+              LINE OA: @880beqva
+            </p>
             <div className="v3-store-footer__row">
               <span>JAGUAR SPK · {STORE.slogan}</span>
               <nav aria-label="ลิงก์เพิ่มเติม">
                 <Link href="/brand">รู้จักแบรนด์</Link>
                 <Link href="/redeem">แลกรางวัล</Link>
+                <Link href="/return-policy">นโยบายการคืนสินค้า</Link>
               </nav>
             </div>
             <p className="v3-store-footer__compliance">
-              20+ เฉพาะผู้มีอายุ 20 ปีบริบูรณ์ขึ้นไป · ไม่จำหน่ายให้เยาวชน สตรีมีครรภ์ และสตรีให้นมบุตร
+              สงวนสิทธิ์สำหรับผู้ที่มีอายุ 20 ปีบริบูรณ์ขึ้นไปเท่านั้น
             </p>
           </footer>
         </section>

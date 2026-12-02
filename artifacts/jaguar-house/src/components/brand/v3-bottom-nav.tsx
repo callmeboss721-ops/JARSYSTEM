@@ -18,6 +18,7 @@ type NavItem = {
   href: string;
   label: string;
   icon: V3IconName;
+  img3d?: string;
   match: (pathname: string) => boolean;
   testId: string;
   badge?: boolean;
@@ -28,6 +29,7 @@ const CARD_NAV_ITEMS: readonly NavItem[] = [
     href: "/card",
     label: "บัตรกระท่อม",
     icon: "nav_vip",
+    img3d: "/ui/luxury-3d-2026/bottom_nav/tab-kratom-card.png",
     match: (p) => p === "/" || p === "/card",
     testId: "nav-card",
   },
@@ -35,6 +37,7 @@ const CARD_NAV_ITEMS: readonly NavItem[] = [
     href: "/card/cannabis",
     label: "บัตรกัญชา",
     icon: "leaf",
+    img3d: "/ui/luxury-3d-2026/bottom_nav/tab-cannabis-card-active.png",
     match: (p) => p === "/card/cannabis" || p === "/cannabis-card",
     testId: "nav-cannabis-card",
   },
@@ -42,6 +45,7 @@ const CARD_NAV_ITEMS: readonly NavItem[] = [
     href: "/redeem",
     label: "แลกรางวัล",
     icon: "gift",
+    img3d: "/ui/luxury-3d-2026/bottom_nav/tab-rewards.png",
     match: (p) => p === "/redeem",
     testId: "nav-redeem",
   },
@@ -102,6 +106,20 @@ export function V3BottomNav({ cartCount, mode }: V3BottomNavProps) {
     >
       {items.map((item) => {
         const active = item.match(pathname);
+        if (item.img3d) {
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              data-testid={item.testId}
+              className="is-3d-tab"
+            >
+              <img src={item.img3d} alt={item.label} />
+              <span className="sr-only">{item.label}</span>
+            </Link>
+          );
+        }
         return (
           <Link
             key={item.href}
