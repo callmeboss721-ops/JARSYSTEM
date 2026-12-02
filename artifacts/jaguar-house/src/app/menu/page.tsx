@@ -115,11 +115,12 @@ export default function MenuPage() {
           <div className="v3-atelier-hero__copy">
             <div className="v3-atelier-brand-row">
               <Image
-                src="/ui/street-emerald-2026/brand/mascot-emerald-circle.png"
-                alt="JAGUAR SPK Mascot"
-                width={40}
-                height={40}
-                className="v3-atelier-mascot"
+                src="/brand/logo-hd-2026/jaguar_spk_logo_navbar_512.webp"
+                alt="JAGUAR SPK Official Logo"
+                width={118}
+                height={48}
+                priority
+                style={{ width: "auto", height: "42px", objectFit: "contain" }}
               />
               <span className="v3-woven-tag">● DROP 2026 · OPEN 24 HOURS</span>
             </div>
