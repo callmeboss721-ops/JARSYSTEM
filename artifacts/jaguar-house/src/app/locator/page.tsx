@@ -264,7 +264,7 @@ export default function LocatorPage() {
       </main>
 
       <div className="v3-locator-footer-wrap">
-        <ComplianceFooter />
+        <ComplianceFooter hideMap />
       </div>
     </div>
   );
