@@ -4107,5 +4107,220 @@ a.v3-layer-sub:hover {
   transition: width 0.28s var(--ease);
 }
 
+/* Street Premium x Emerald Store Locator (/locator) */
+.v3-locator-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.v3-locator-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, var(--surface-2) 0%, var(--bg) 100%);
+  border-bottom: 1.5px solid var(--jaguar-green-line);
+}
+
+.v3-locator-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.v3-locator-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.v3-locator-title span {
+  color: var(--jaguar-green);
+}
+
+.v3-locator-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--text-3);
+}
+
+.v3-locator-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--jaguar-green-soft);
+  border: 1px solid var(--jaguar-green);
+  color: var(--neon);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.v3-locator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon);
+}
+
+.v3-locator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-locator-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+
+.v3-locator-gmpx {
+  flex: 1;
+  width: 100%;
+  min-height: 560px;
+}
+
+.v3-locator-gmpx gmpx-store-locator {
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  --gmpx-color-surface: var(--surface);
+  --gmpx-color-on-surface: var(--text);
+  --gmpx-color-on-surface-variant: var(--text-3);
+  --gmpx-color-primary: var(--jaguar-green);
+  --gmpx-color-outline: var(--jaguar-green-line);
+  --gmpx-fixed-panel-width-row-layout: 26.5em;
+  --gmpx-fixed-panel-height-column-layout: 58%;
+  --gmpx-font-family-base: var(--font-sans);
+  --gmpx-font-family-headings: var(--font-display);
+  --gmpx-font-size-base: 0.875rem;
+  --gmpx-hours-color-open: var(--neon);
+  --gmpx-hours-color-closed: var(--danger);
+  --gmpx-rating-color: var(--gold);
+  --gmpx-rating-color-empty: var(--surface-3);
+}
+
+.v3-locator-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 820px) {
+  .v3-locator-split {
+    grid-template-columns: 360px 1fr;
+  }
+}
+
+.v3-locator-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 820px) {
+  .v3-locator-sidebar {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+.v3-locator-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.v3-locator-card-addr {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.v3-locator-facts {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.v3-locator-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.v3-locator-facts dt {
+  color: var(--text-3);
+}
+
+.v3-locator-facts dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+}
+
+.v3-locator-facts dd.is-open {
+  color: var(--neon);
+}
+
+.v3-locator-facts a {
+  color: var(--gold-2);
+  text-decoration: underline;
+}
+
+.v3-locator-sidebar-cta {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.v3-locator-mapframe {
+  position: relative;
+  min-height: 420px;
+  background: var(--bg-recessed);
+}
+
+.v3-locator-mapframe iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border: 0;
+  display: block;
+  filter: invert(90%) hue-rotate(180deg) saturate(85%) contrast(95%);
+}
+
+.v3-locator-footer-wrap {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+
 
 

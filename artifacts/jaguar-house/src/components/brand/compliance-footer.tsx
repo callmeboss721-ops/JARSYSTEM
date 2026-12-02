@@ -9,6 +9,9 @@ export function ComplianceFooter() {
         LINE OA: @880beqva
       </p>
       <div className="v3-compliance-footer__links">
+        <Link href="/locator" className="v3-compliance-footer__link">
+          พิกัดหน้าร้าน 24 ชม.
+        </Link>
         <Link href="/return-policy" className="v3-compliance-footer__link">
           นโยบายการคืนสินค้า
         </Link>

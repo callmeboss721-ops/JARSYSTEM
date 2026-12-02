@@ -555,6 +555,7 @@ export function Welcome({
             <div className="v3-store-footer__row">
               <span>JAGUAR SPK · {STORE.slogan}</span>
               <nav aria-label="ลิงก์เพิ่มเติม">
+                <Link href="/locator">พิกัดหน้าร้าน</Link>
                 <Link href="/brand">รู้จักแบรนด์</Link>
                 <Link href="/redeem">แลกรางวัล</Link>
                 <Link href="/return-policy">นโยบายการคืนสินค้า</Link>
